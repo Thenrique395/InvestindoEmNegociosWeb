@@ -1,3 +1,4 @@
+import { of } from 'rxjs';
 import { ApiDataService, StoredExpense } from './api-data.service';
 import { CreatePlanPayload } from '../plans.service';
 
@@ -65,5 +66,46 @@ describe('ApiDataService — pagamento (COR-2)', () => {
     service.markIncomeReceived('inst-2', 5000, null);
 
     expect(pay).toHaveBeenCalledWith('inst-2', jasmine.objectContaining({ payRemaining: true }));
+  });
+});
+
+/**
+ * Depois de gravar uma receita a lista precisa recarregar mesmo dentro da janela de 1,5s da
+ * carga da tela. Sem `force`, a receita recém-criada só aparecia ao recarregar a página
+ * (achado pelos testes live). Despesas já faziam `refresh(true)`.
+ */
+describe('ApiDataService — recarga de receitas após escrita', () => {
+  const novoServico = () => {
+    const service = Object.create(ApiDataService.prototype) as ApiDataService;
+    const refreshIncomes = jasmine.createSpy('refreshIncomes');
+    Object.assign(service as unknown as Record<string, unknown>, {
+      lastIncomeMonth: '2026-11',
+      refreshIncomes,
+      plans: { create: () => of(undefined), update: () => of(undefined), delete: () => of(undefined) },
+      installments: { delete: () => of(undefined), pay: () => of(undefined) }
+    });
+    return { service, refreshIncomes };
+  };
+  const receita = { fonte: 'Salário', categoryId: 'cat-1', valor: 5000, recebimento: '05/11/2026' };
+
+  it('criar, editar e excluir forçam a recarga do mês', () => {
+    const { service, refreshIncomes } = novoServico();
+
+    service.addIncome(receita).subscribe();
+    service.updateIncome('plan-1', receita).subscribe();
+    service.removeIncome('plan-1').subscribe();
+    service.removeIncomeInstallment('inst-1').subscribe();
+
+    expect(refreshIncomes).toHaveBeenCalledTimes(4);
+    for (const call of refreshIncomes.calls.all()) expect(call.args).toEqual(['2026-11', true]);
+  });
+
+  it('marcar como recebida também força a recarga (totais do mês)', () => {
+    const { service, refreshIncomes } = novoServico();
+    (service as unknown as { setIncomeStatusLocal: () => void }).setIncomeStatusLocal = () => void 0;
+
+    service.markIncomeReceived('inst-1', 5000).subscribe();
+
+    expect(refreshIncomes).toHaveBeenCalledWith('2026-11', true);
   });
 });

@@ -221,7 +221,7 @@ export class ApiDataService {
 
   addIncome(income: Omit<StoredIncome, 'id'>): Observable<void> {
     const payload = this.toPlanPayloadFromIncome(income);
-    return this.plans.create(payload).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth)), map(() => void 0));
+    return this.plans.create(payload).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth, true)), map(() => void 0));
   }
 
   updateIncome(planId: string, data: Partial<StoredIncome>): Observable<void> {
@@ -234,15 +234,15 @@ export class ApiDataService {
       fixaInicio: data.fixaInicio
     });
 
-    return this.plans.update(planId, payload).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth)), map(() => void 0));
+    return this.plans.update(planId, payload).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth, true)), map(() => void 0));
   }
 
   removeIncome(planId: string): Observable<void> {
-    return this.plans.delete(planId).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth)), map(() => void 0));
+    return this.plans.delete(planId).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth, true)), map(() => void 0));
   }
 
   removeIncomeInstallment(installmentId: string): Observable<void> {
-    return this.installments.delete(installmentId).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth)), map(() => void 0));
+    return this.installments.delete(installmentId).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth, true)), map(() => void 0));
   }
 
   updateIncomeInstallment(installmentId: string, data: Partial<StoredIncome>): Observable<void> {
@@ -255,7 +255,7 @@ export class ApiDataService {
     if (!dueDate) {
       return throwError(() => new Error('Data de recebimento inválida.'));
     }
-    return this.installments.update(installmentId, { amount, dueDate }).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth)), map(() => void 0));
+    return this.installments.update(installmentId, { amount, dueDate }).pipe(tap(() => this.refreshIncomes(this.lastIncomeMonth, true)), map(() => void 0));
   }
 
   markIncomeReceived(installmentId: string, amount: number, accountId?: string | null) {
@@ -269,7 +269,7 @@ export class ApiDataService {
     }).pipe(
       tap(() => {
         this.setIncomeStatusLocal(installmentId, 'PAID');
-        this.refreshIncomes(this.lastIncomeMonth);
+        this.refreshIncomes(this.lastIncomeMonth, true);
       })
     );
   }
