@@ -102,7 +102,7 @@ corrente, não preparação para o futuro.
 - [ ] deploy e rollback funcionando
 - [ ] logs, métricas e alertas ativos
 - [ ] autenticação validada em ambiente publicado
-- [ ] checkout, webhook e portal Stripe validados
+- [ ] checkout, webhook e cancelamento do Mercado Pago validados em sandbox
 - [ ] testes críticos verdes
 - [ ] procedimento de incidente disponível
 

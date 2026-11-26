@@ -250,4 +250,4 @@ Para cada ciclo visual importante, guardar:
 - ambiente usado (`local`, `DEV`, `PRD`)
 - lista curta de divergencias encontradas
 
-As evidencias podem ficar em `docs/ai-reports/` quando forem exploratorias ou no relatorio da tarefa quando forem parte de uma entrega.
+As evidencias podem ficar em `docs/capturas-visuais/` quando forem exploratorias ou no relatorio da tarefa quando forem parte de uma entrega.

@@ -139,6 +139,6 @@ console.log(`    npm run handoff:check      ${fraco}fidelidade — bloqueia regr
     npm run test:ci            ${fraco}suíte completa${fim}
     npm run quality:frontend   ${fraco}os três acima + build de produção${fim}
 
-  ${fraco}E a captura Playwright desktop/mobile da tela, em docs/ai-reports/.${fim}
+  ${fraco}E a captura Playwright desktop/mobile da tela, em docs/capturas-visuais/.${fim}
   ${fraco}Testar em 1440px, 1024px e 390px — vários desses bugs só aparecem numa largura.${fim}
 `);

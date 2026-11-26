@@ -9,7 +9,7 @@ import { setupAuthenticatedApp } from './support/authenticated-app';
  * O caso que esta spec existe para travar é o do lançamento avulso: ele era
  * removido direto, sem diálogo nenhum.
  */
-const SAIDA = join(process.cwd(), '..', 'investindoEmNegociosWeb', 'docs', 'ai-reports', 'qa-desktop');
+const SAIDA = join(process.cwd(), '..', 'docs', 'capturas-visuais', 'qa-desktop');
 
 const mes = (() => {
   const hoje = new Date();

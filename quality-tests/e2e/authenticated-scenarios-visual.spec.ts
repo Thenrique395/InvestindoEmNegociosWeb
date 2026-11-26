@@ -35,7 +35,7 @@ test.describe('simulador — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/simulador-rebrand-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/simulador-rebrand-${viewport.name}.png`,
         fullPage: true
       });
     }

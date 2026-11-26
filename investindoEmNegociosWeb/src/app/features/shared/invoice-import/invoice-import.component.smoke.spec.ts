@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { InvoiceImportComponent } from '../shared/invoice-import/invoice-import.component';
-import { InvoiceImportService } from '../../core/invoice-import.service';
+import { InvoiceImportComponent } from './invoice-import.component';
+import { InvoiceImportService } from '../../../core/invoice-import.service';
 
 describe('InvoiceImportComponent smoke', () => {
   let fixture: ComponentFixture<InvoiceImportComponent>;

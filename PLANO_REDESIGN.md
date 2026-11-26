@@ -439,7 +439,7 @@ cadastradas** e a tela mostra o estado vazio — os 4 filtros existem no templat
 - [ ] Dashboard (5.1) — continuar pelo superconjunto Patrimônio e recortar por perfil; próximo bloco: acabamento visual incremental
 - [x] QA visual desktop × handoff — **primeira rodada feita em 2026-08-19**, com captura
       pareada das 9 telas em 1440px. Relatório e evidências em
-      `docs/ai-reports/qa-desktop/RELATORIO.md`. Ferramenta:
+      `docs/capturas-visuais/qa-desktop/RELATORIO.md`. Ferramenta:
       `quality-tests/e2e/desktop-qa-visual.spec.ts` (telas inteiras, com seed de lançamentos)
       e `desktop-qa-zoom.spec.ts` (recortes de bloco).
 
@@ -580,8 +580,8 @@ limite; Receita e Investimento são conquista de alvo.
       mensagem de domínio e sucesso remove a meta da listagem atual.
 - [x] Captura visual focada de Metas executada em Playwright com evidências desktop/mobile e
       guarda contra overflow horizontal:
-      `docs/ai-reports/metas-rebrand-desktop.png` e
-      `docs/ai-reports/metas-rebrand-mobile.png`.
+      `docs/capturas-visuais/metas-rebrand-desktop.png` e
+      `docs/capturas-visuais/metas-rebrand-mobile.png`.
 - [x] Próximo bloco iniciado em Orçamento.
 
 ---
@@ -611,10 +611,10 @@ tabela editável, coluna direita e modal de adicionar categoria.
       anterior.
 - [x] Captura visual focada de Orçamento executada em Playwright com evidências desktop/mobile e
       guarda contra overflow horizontal:
-      `docs/ai-reports/orcamento-rebrand-desktop.png` e
-      `docs/ai-reports/orcamento-rebrand-mobile.png`, além do modal em
-      `docs/ai-reports/orcamento-rebrand-add-modal-desktop.png` e
-      `docs/ai-reports/orcamento-rebrand-add-modal-mobile.png`.
+      `docs/capturas-visuais/orcamento-rebrand-desktop.png` e
+      `docs/capturas-visuais/orcamento-rebrand-mobile.png`, além do modal em
+      `docs/capturas-visuais/orcamento-rebrand-add-modal-desktop.png` e
+      `docs/capturas-visuais/orcamento-rebrand-add-modal-mobile.png`.
 - [x] Fase encerrada com bloqueio explícito para contrato de histórico/média.
 
 ---
@@ -636,8 +636,8 @@ executivo para preservar a regra central de não misturar aporte, valorização 
       conforme o handoff.
 - [x] Captura visual focada do resumo executada em Playwright com evidências desktop/mobile e
       guarda contra overflow horizontal:
-      `docs/ai-reports/investimentos-rebrand-resumo-desktop.png` e
-      `docs/ai-reports/investimentos-rebrand-resumo-mobile.png`.
+      `docs/capturas-visuais/investimentos-rebrand-resumo-desktop.png` e
+      `docs/capturas-visuais/investimentos-rebrand-resumo-mobile.png`.
 - [x] Tabela de posições do Resumo mostra a fonte do preço por linha (`Cotação` ou
       `Preço médio`) e uma linha de total do filtro atual com investido, valor atual,
       resultado e contagem de fontes.
@@ -652,25 +652,25 @@ executivo para preservar a regra central de não misturar aporte, valorização 
 - [x] Aba `Consolidação` passa a considerar `APORTE`/`RESGATE` junto de `COMPRA`/`VENDA`,
       mantendo proventos fora do gráfico e da tabela; o painel agora exibe resumo do período
       (`Compras`, `Vendas`, `Saldo`, `Lançamentos`) e evidências desktop/mobile:
-      `docs/ai-reports/investimentos-rebrand-consolidacao-desktop.png` e
-      `docs/ai-reports/investimentos-rebrand-consolidacao-mobile.png`.
+      `docs/capturas-visuais/investimentos-rebrand-consolidacao-desktop.png` e
+      `docs/capturas-visuais/investimentos-rebrand-consolidacao-mobile.png`.
 - [x] Aba `Proventos` alinhada ao protótipo: gráfico de barras dos últimos 12 meses,
       resumo no mesmo card (`Total em 12 meses`, `Média mensal`, `Ativos pagadores`) e
       lista `Por ativo` com acumulado de 12 meses; seed E2E recebeu pagadores reais para
       validar o estado preenchido. Evidências:
-      `docs/ai-reports/investimentos-rebrand-proventos-desktop.png` e
-      `docs/ai-reports/investimentos-rebrand-proventos-mobile.png`.
+      `docs/capturas-visuais/investimentos-rebrand-proventos-desktop.png` e
+      `docs/capturas-visuais/investimentos-rebrand-proventos-mobile.png`.
 - [x] Aba `Rentabilidade` alinhada ao protótipo: título `Carteira contra índice`, chips dos
       sete benchmarks (`CDI`, `IPCA`, `IFIX`, `IBOV`, `SMLL`, `IDIV`, `IVVB11`) recalculando
       cards/gráfico/tabela, três cards no mesmo bloco do gráfico e seção `Por ano` com barra da
       carteira e coluna do benchmark selecionado. Evidências:
-      `docs/ai-reports/investimentos-rebrand-rentabilidade-desktop.png` e
-      `docs/ai-reports/investimentos-rebrand-rentabilidade-mobile.png`.
+      `docs/capturas-visuais/investimentos-rebrand-rentabilidade-desktop.png` e
+      `docs/capturas-visuais/investimentos-rebrand-rentabilidade-mobile.png`.
 - [x] Aba `Análise` alinhada ao protótipo: alocação alvo com soma visível, desvio em pontos
       percentuais, valor estimado da classe mais distante do alvo e ressalva permanente de que
       o cálculo é sobre a alocação alvo do usuário, não recomendação de ativos. Evidências:
-      `docs/ai-reports/investimentos-rebrand-analise-desktop.png` e
-      `docs/ai-reports/investimentos-rebrand-analise-mobile.png`.
+      `docs/capturas-visuais/investimentos-rebrand-analise-desktop.png` e
+      `docs/capturas-visuais/investimentos-rebrand-analise-mobile.png`.
 - [x] Fase encerrada com E2E visual desktop/mobile cobrindo as cinco abas e guarda contra
       overflow horizontal.
 
@@ -695,12 +695,12 @@ parcelas pagas/total, taxa/vencimento e barra de amortização.
       do detalhe depois da criação de contrato no próprio fluxo autenticado.
 - [x] Captura visual focada de Empréstimos executada em Playwright com evidências
       desktop/mobile e guarda contra overflow horizontal:
-      `docs/ai-reports/emprestimos-rebrand-desktop.png` e
-      `docs/ai-reports/emprestimos-rebrand-mobile.png`, além do detalhe em
-      `docs/ai-reports/emprestimos-rebrand-detalhe-resumo-desktop.png`,
-      `docs/ai-reports/emprestimos-rebrand-detalhe-resumo-mobile.png`,
-      `docs/ai-reports/emprestimos-rebrand-detalhe-parcelas-desktop.png` e
-      `docs/ai-reports/emprestimos-rebrand-detalhe-parcelas-mobile.png`.
+      `docs/capturas-visuais/emprestimos-rebrand-desktop.png` e
+      `docs/capturas-visuais/emprestimos-rebrand-mobile.png`, além do detalhe em
+      `docs/capturas-visuais/emprestimos-rebrand-detalhe-resumo-desktop.png`,
+      `docs/capturas-visuais/emprestimos-rebrand-detalhe-resumo-mobile.png`,
+      `docs/capturas-visuais/emprestimos-rebrand-detalhe-parcelas-desktop.png` e
+      `docs/capturas-visuais/emprestimos-rebrand-detalhe-parcelas-mobile.png`.
 - [x] Fase encerrada sem pendência de contrato: a tela não tem protótipo dedicado e segue os
       padrões compartilhados do handoff.
 
@@ -725,12 +725,12 @@ Fonte do handoff: `TELAS.md` §12. A fase cobre `app/relatorios/` e, em seguida,
       despesas e escala de evolução do saldo, com testes de virada de ano e percentuais.
 - [x] Captura visual focada de Relatórios executada em Playwright com evidências
       desktop/mobile e guarda contra overflow horizontal:
-      `docs/ai-reports/relatorios-rebrand-desktop.png` e
-      `docs/ai-reports/relatorios-rebrand-mobile.png`.
+      `docs/capturas-visuais/relatorios-rebrand-desktop.png` e
+      `docs/capturas-visuais/relatorios-rebrand-mobile.png`.
 - [x] Captura visual focada do comparativo executada em Playwright com evidências
       desktop/mobile:
-      `docs/ai-reports/relatorios-rebrand-comparativo-desktop.png` e
-      `docs/ai-reports/relatorios-rebrand-comparativo-mobile.png`.
+      `docs/capturas-visuais/relatorios-rebrand-comparativo-desktop.png` e
+      `docs/capturas-visuais/relatorios-rebrand-comparativo-mobile.png`.
 - [x] `monthly-snapshots` alinhado como fechamento mensal: destaque do fechamento mais recente,
       KPIs de SDR, projeção, pendências, dívida e risco, além de lista com patrimônio e
       recomendações de cada mês.
@@ -740,8 +740,8 @@ Fonte do handoff: `TELAS.md` §12. A fase cobre `app/relatorios/` e, em seguida,
       geração usa id estável por ano/mês para simular substituição do fechamento do mês.
 - [x] Captura visual focada de `monthly-snapshots` executada em Playwright com evidências
       desktop/mobile e guarda contra overflow horizontal:
-      `docs/ai-reports/monthly-snapshots-rebrand-desktop.png` e
-      `docs/ai-reports/monthly-snapshots-rebrand-mobile.png`.
+      `docs/capturas-visuais/monthly-snapshots-rebrand-desktop.png` e
+      `docs/capturas-visuais/monthly-snapshots-rebrand-mobile.png`.
 - [x] Fase encerrada sem endpoint novo: o comparativo usa relatórios mensais existentes e o
       fechamento mensal usa o contrato atual de snapshots.
 
@@ -762,8 +762,8 @@ Fonte do handoff: `TELAS.md` §13. A fase cobre `app/cenarios/` e `app/calculato
       legíveis em 390px, e o gráfico usa rolagem horizontal interna sem overflow da página.
 - [x] Captura visual focada de Simulador executada em Playwright com evidências desktop/mobile e
       guarda contra overflow horizontal:
-      `docs/ai-reports/simulador-rebrand-desktop.png` e
-      `docs/ai-reports/simulador-rebrand-mobile.png`.
+      `docs/capturas-visuais/simulador-rebrand-desktop.png` e
+      `docs/capturas-visuais/simulador-rebrand-mobile.png`.
 - [x] `app/calculator` convertido para `OnPush` com `takeUntilDestroyed`, preservando as
       fórmulas existentes e a navegação pública `/calculadora/:id`.
 - [x] Catálogo de calculadoras recebeu ajustes responsivos: KPIs em 2 colunas no mobile, cards
@@ -774,10 +774,10 @@ Fonte do handoff: `TELAS.md` §13. A fase cobre `app/cenarios/` e `app/calculato
       aumentar a largura do documento em mobile.
 - [x] Captura visual focada de Calculadoras executada em Playwright com evidências de catálogo e
       de `Juros Compostos` calculado, desktop/mobile e guarda contra overflow horizontal:
-      `docs/ai-reports/calculadoras-rebrand-catalogo-desktop.png`,
-      `docs/ai-reports/calculadoras-rebrand-catalogo-mobile.png`,
-      `docs/ai-reports/calculadoras-rebrand-juros-compostos-desktop.png` e
-      `docs/ai-reports/calculadoras-rebrand-juros-compostos-mobile.png`.
+      `docs/capturas-visuais/calculadoras-rebrand-catalogo-desktop.png`,
+      `docs/capturas-visuais/calculadoras-rebrand-catalogo-mobile.png`,
+      `docs/capturas-visuais/calculadoras-rebrand-juros-compostos-desktop.png` e
+      `docs/capturas-visuais/calculadoras-rebrand-juros-compostos-mobile.png`.
 - [x] Fase encerrada sem contrato novo: `app/cenarios` usa `POST /scenarios/simulate` e
       `app/calculator` mantém cálculo local.
 
@@ -1014,8 +1014,8 @@ de `Saúde financeira (IA)`. O page object também foi alinhado ao nome rebranda
 
 **Validação visual atualizada**: o Dashboard Patrimônio foi capturado em 1440x1200 e 390x900
 com os blocos `Investimentos`, `Dívidas e contas` e `Saúde financeira (IA)` visíveis e sem
-overflow horizontal. Evidências: `docs/ai-reports/dashboard-rebrand-advanced-1440.png` e
-`docs/ai-reports/dashboard-rebrand-advanced-390.png`.
+overflow horizontal. Evidências: `docs/capturas-visuais/dashboard-rebrand-advanced-1440.png` e
+`docs/capturas-visuais/dashboard-rebrand-advanced-390.png`.
 
 **Guarda E2E permanente**: `authenticated-home-wealth.spec.ts` agora valida o mesmo conjunto
 rebrandado em desktop e mobile, com `DashboardPage.expectNoHorizontalOverflow()` para impedir
@@ -1167,7 +1167,7 @@ está em R8 = 21.
 | 8.4 Gráficos | R4 | ✅ 0 · concluída em 2026-08-27 |
 | 8.5 Sombra | R5 | ✅ 0 |
 | 8.6 `::ng-deep` | R9 | ✅ 0 · concluída em 2026-08-27 |
-| 8.7 Hex · OnPush | R6 · R8 | ✅ 0 · 🔶 21 |
+| 8.7 Hex · OnPush | R6 · R8 | ✅ 0 · ✅ 0 (2026-11-15) |
 | 8.8 Estrutura de pastas e import entre features | R10 · R11 | ✅ 0 · ✅ 0 |
 
 **Atualização de 2026-08-27.** A premissa de que "tudo passa pela 8.1" **caiu**: o
@@ -1186,7 +1186,7 @@ os mesmos arquivos — fazer 8.4 antes de 8.1 é ajustar sombra em card que vai 
 
 Regra para todas as etapas: **uma etapa por commit**, com o `BASELINE` do
 `scripts/check-handoff-fidelity.mjs` baixado no mesmo commit, e captura Playwright
-desktop/mobile da tela afetada em `docs/ai-reports/`.
+desktop/mobile da tela afetada em `docs/capturas-visuais/`.
 
 ### 8.1 — Adotar os primitivos ou apagá-los · R1: 7 → 0 ✅ CONCLUÍDA
 
@@ -1457,12 +1457,49 @@ Ver emenda **E4** em `ARQUITETURA_ANGULAR.md`.
 
 ### Encerramento da Fase 8
 
-- [ ] `npm run handoff:check` sem nenhuma dívida aberta.
-- [ ] Todo `BASELINE` do script em `0`, e o objeto vazio no arquivo.
-- [ ] Só então as fases 6.1 a 6.4 voltam a `✅ CONCLUÍDA` e a Fase 7.2 começa.
+- [x] `npm run handoff:check` sem nenhuma dívida aberta (conferido em 2026-11-26: 11 regras ✓).
+- [x] Todo `BASELINE` do script em `0` (`{ R1: 0, R4: 0, R8: 0, R9: 0, R10: 0, R11: 0 }`).
+- [x] As fases 6.1 a 6.4 deixam de depender do gate. O que sobra delas é revisão visual, e 6.2 a 6.4 saíram do escopo de lançamento (ver abaixo).
 
 ## Atualização vigente — 2026-11-15
 
 O gate `handoff:check` agora exige **R8 = 0** e confirma as 11 regras zeradas. Os 21 componentes restantes receberam `OnPush` e notificações nas fronteiras assíncronas. As medições de setembro permanecem como histórico. Refatoração adicional para signals e decomposição de containers deve preservar contratos e ser validada por fluxo.
 
 Termos e privacidade são renderizados no servidor com dados oficiais de runtime (`LEGAL_NAME`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_CONTACT_EMAIL`). A publicação de produção é bloqueada quando a identificação está ausente ou inválida. Valores fictícios não substituem dados do responsável.
+
+## Escopo de lançamento do redesign — 2026-11-26 (FOC-2)
+
+Com o gate zerado (seção anterior) e as decisões de 2026-11-23 (DEC-1: módulos extras escondidos
+pelo interruptor `Modules:Disabled`; DEC-3: Espaços removido; DEC-4: dois planos), **a fila do
+redesign passa a ser finita**: só entram telas que o usuário vê no lançamento. Tela de módulo
+desligado sai da fila. O código continua no projeto e volta para a fila se o módulo for religado.
+
+### Fila ativa (o que falta para publicar)
+
+| # | Item | Estado | Depende de |
+|---|---|---|---|
+| L1 | Dashboard (5.1) | Redução de 11 para 3–4 cards (FOC-6), depois acabamento visual | escolha dos cards pelo usuário |
+| L2 | Despesas (5.2) e Receitas (5.3) | Revisão visual contra o protótipo `Despesas-e-Receitas.dc.html` em 1440, 1024 e 390 px | — |
+| L3 | Cartões (5.4), Contas (5.5), Calendário (5.6), Categorias (5.7) | Revisão visual tela a tela, nos mesmos tamanhos | — |
+| L4 | Metas (6.1) | Revisão de fidelidade (conteúdo pronto) | — |
+| L5 | Onboarding (7.2) | Revisão dos 4 passos, inclusive o parcelamento pelo total (COR-1) | — |
+| L6 | Mobile (7.5) | Revisão tela a tela **apenas das telas acima** | L2–L5 |
+| L7 | Páginas legais (P8) | Bloqueio de publicação: dados reais do responsável | dados do negócio (LEG-1) |
+
+Critério de pronto de cada tela continua o da seção 5: igual ao handoff, `handoff:check` sem
+regressão, capturas nos três tamanhos, sem scroll horizontal e estados de vazio, carregando e erro.
+
+### Fora da fila (módulo desligado ou removido)
+
+| Fase | Tela | Motivo |
+|---|---|---|
+| 6.2 | Orçamento | módulo `budget` desligado (DEC-1) |
+| 6.3 | Investimentos | módulo `investments` desligado (DEC-1) |
+| 6.4 | Empréstimos | módulo `loans` desligado (DEC-1) |
+| 6.6 | Simulador | módulo `scenarios` desligado (DEC-1). A fase já estava concluída |
+| — | Histórico mensal, Assistente | módulos `monthly-snapshots` e `assistant` desligados (DEC-1) |
+| — | Espaços | funcionalidade removida (DEC-3) |
+| 7.3 | Dashboard administrativo | só o Admin vê. Não bloqueia o lançamento |
+
+Já concluídas e visíveis: site público (Fase 2), shell (Fase 3), autenticação (7.1), relatórios
+(6.5), checkout (com os dois planos da DEC-4, 2026-11-23).

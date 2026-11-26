@@ -41,7 +41,7 @@ test.describe('investimentos — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/investimentos-rebrand-resumo-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/investimentos-rebrand-resumo-${viewport.name}.png`,
         fullPage: true
       });
 
@@ -60,7 +60,7 @@ test.describe('investimentos — captura visual rebrand', () => {
       expect(consolidationOverflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/investimentos-rebrand-consolidacao-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/investimentos-rebrand-consolidacao-${viewport.name}.png`,
         fullPage: true
       });
 
@@ -82,7 +82,7 @@ test.describe('investimentos — captura visual rebrand', () => {
       expect(dividendsOverflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/investimentos-rebrand-proventos-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/investimentos-rebrand-proventos-${viewport.name}.png`,
         fullPage: true
       });
 
@@ -108,7 +108,7 @@ test.describe('investimentos — captura visual rebrand', () => {
       expect(profitabilityOverflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/investimentos-rebrand-rentabilidade-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/investimentos-rebrand-rentabilidade-${viewport.name}.png`,
         fullPage: true
       });
 
@@ -130,7 +130,7 @@ test.describe('investimentos — captura visual rebrand', () => {
       expect(analysisOverflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/investimentos-rebrand-analise-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/investimentos-rebrand-analise-${viewport.name}.png`,
         fullPage: true
       });
     }

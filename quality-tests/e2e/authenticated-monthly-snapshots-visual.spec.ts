@@ -33,7 +33,7 @@ test.describe('histórico mensal — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/monthly-snapshots-rebrand-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/monthly-snapshots-rebrand-${viewport.name}.png`,
         fullPage: true
       });
     }

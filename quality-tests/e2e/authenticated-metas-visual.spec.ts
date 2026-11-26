@@ -147,7 +147,7 @@ test.describe('metas — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/metas-rebrand-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/metas-rebrand-${viewport.name}.png`,
         fullPage: true
       });
     }

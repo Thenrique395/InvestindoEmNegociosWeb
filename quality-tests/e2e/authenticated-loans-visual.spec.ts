@@ -42,7 +42,7 @@ test.describe('empréstimos — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/emprestimos-rebrand-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/emprestimos-rebrand-${viewport.name}.png`,
         fullPage: true
       });
 
@@ -55,7 +55,7 @@ test.describe('empréstimos — captura visual rebrand', () => {
       await expect(detailsCard.getByText('Taxa anual')).toBeVisible();
       await expect(detailsCard.getByText('18% a.a.', { exact: true })).toBeVisible();
       await page.screenshot({
-        path: `../docs/ai-reports/emprestimos-rebrand-detalhe-resumo-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/emprestimos-rebrand-detalhe-resumo-${viewport.name}.png`,
         fullPage: true
       });
 
@@ -67,7 +67,7 @@ test.describe('empréstimos — captura visual rebrand', () => {
       const detailOverflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth);
       expect(detailOverflow).toBeLessThanOrEqual(1);
       await page.screenshot({
-        path: `../docs/ai-reports/emprestimos-rebrand-detalhe-parcelas-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/emprestimos-rebrand-detalhe-parcelas-${viewport.name}.png`,
         fullPage: true
       });
     }

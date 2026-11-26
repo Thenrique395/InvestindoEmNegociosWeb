@@ -12,7 +12,7 @@ import { setupAuthenticatedApp } from './support/authenticated-app';
  * fora do protótipo aparece em 20 telas, e na captura de página inteira ele
  * some no meio do resto.
  */
-const SAIDA = join(process.cwd(), '..', 'investindoEmNegociosWeb', 'docs', 'ai-reports', 'qa-desktop');
+const SAIDA = join(process.cwd(), '..', 'docs', 'capturas-visuais', 'qa-desktop');
 const PROTOTIPO = pathToFileURL(
   join(process.cwd(), '..', 'design_handoff_investindo_redesign', 'prototipos', 'Despesas-e-Receitas.dc.html')
 ).href;

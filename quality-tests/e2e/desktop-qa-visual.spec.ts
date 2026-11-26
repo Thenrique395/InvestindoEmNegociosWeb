@@ -15,7 +15,7 @@ import { setupAuthenticatedApp } from './support/authenticated-app';
 const LARGURA = 1440;
 const ALTURA = 1000;
 
-const SAIDA = join(process.cwd(), '..', 'investindoEmNegociosWeb', 'docs', 'ai-reports', 'qa-desktop');
+const SAIDA = join(process.cwd(), '..', 'docs', 'capturas-visuais', 'qa-desktop');
 const PROTOTIPOS = join(process.cwd(), '..', 'design_handoff_investindo_redesign', 'prototipos');
 
 /** Tela do app e o protótipo correspondente. */

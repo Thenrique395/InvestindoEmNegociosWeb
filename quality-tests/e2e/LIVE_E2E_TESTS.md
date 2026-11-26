@@ -291,8 +291,8 @@ localmente (`http://127.0.0.1:4300` por padrão) com mocks/fixtures, conforme de
 
 | Fluxo | Arquivo sugerido | Observação |
 | --- | --- | --- |
-| Checkout Stripe completo (redirect → webhook → plano ativado) | `live-billing.spec.ts` | Requer Stripe ativado em PRD; usar conta de teste Stripe para simular pagamento |
-| Portal de cobrança Stripe (alterar cartão, cancelar renovação) | `live-billing.spec.ts` | Verifica redirect para `stripe.com/billing/portal` e retorno ao app |
+| Checkout Mercado Pago completo (redirect → webhook → plano ativado) | `live-billing.spec.ts` | Requer credenciais de teste do Mercado Pago; o Stripe foi removido em 2026-11-23 pagamento |
+| "Portal" de cobrança (cancelar renovação na tela `/assinatura`) | `live-billing.spec.ts` | O Mercado Pago não tem portal hospedado; troca de cartão ainda sem fluxo definido |
 | Solicitação de reembolso dentro da janela de arrependimento | `live-billing.spec.ts` | `POST /billing/refund` em até 7 dias da ativação |
 | Trial de plano Advanced (ativar, verificar role, expirar) | `live-billing.spec.ts` | `POST /billing/trial` → verifica `UserRole.Advanced` → verifica bloqueio após `TrialUsedAt` |
 | Downgrade automático após fim da janela de graça | `live-billing.spec.ts` | Difícil de testar live; candidato a teste de integração backend |

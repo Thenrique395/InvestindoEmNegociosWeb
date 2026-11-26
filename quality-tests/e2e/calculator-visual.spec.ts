@@ -18,7 +18,7 @@ test.describe('calculadoras — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.locator('.calculator').screenshot({
-        path: `../docs/ai-reports/calculadoras-rebrand-catalogo-${viewport.name}.png`
+        path: `../docs/capturas-visuais/calculadoras-rebrand-catalogo-${viewport.name}.png`
       });
 
       await page.goto('/calculadora/jurosCompostos', { waitUntil: 'domcontentloaded' });
@@ -32,7 +32,7 @@ test.describe('calculadoras — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.locator('.calc__panel').screenshot({
-        path: `../docs/ai-reports/calculadoras-rebrand-juros-compostos-${viewport.name}.png`
+        path: `../docs/capturas-visuais/calculadoras-rebrand-juros-compostos-${viewport.name}.png`
       });
     }
   });

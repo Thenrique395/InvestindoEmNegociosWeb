@@ -82,7 +82,7 @@ Integrações e stack relacionadas:
 - API ASP.NET Core 9
 - PostgreSQL
 - JWT com refresh token
-- Stripe no fluxo comercial e de assinatura
+- Mercado Pago no fluxo comercial e de assinatura (único gateway desde 2026-11-23)
 
 ## Como rodar
 
@@ -107,7 +107,7 @@ No diretório `InvestindoEmNegociosWeb/investindoEmNegociosWeb`:
 
 - API backend via `/api/v1`
 - autenticação JWT com refresh no interceptor
-- Stripe no fluxo comercial e de assinatura
+- Mercado Pago no fluxo comercial e de assinatura (único gateway desde 2026-11-23)
 - service worker para comportamento PWA
 
 ## Operação e ambiente

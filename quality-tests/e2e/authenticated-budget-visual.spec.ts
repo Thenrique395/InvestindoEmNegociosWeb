@@ -41,14 +41,14 @@ test.describe('orçamento — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/orcamento-rebrand-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/orcamento-rebrand-${viewport.name}.png`,
         fullPage: true
       });
 
       await page.getByRole('button', { name: 'Adicionar categoria' }).click();
       await expect(page.getByRole('dialog', { name: 'Adicionar categoria' })).toBeVisible();
       await page.screenshot({
-        path: `../docs/ai-reports/orcamento-rebrand-add-modal-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/orcamento-rebrand-add-modal-${viewport.name}.png`,
         fullPage: true
       });
     }

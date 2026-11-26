@@ -37,7 +37,7 @@ test.describe('relatórios — captura visual rebrand', () => {
       expect(overflow).toBeLessThanOrEqual(1);
 
       await page.screenshot({
-        path: `../docs/ai-reports/relatorios-rebrand-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/relatorios-rebrand-${viewport.name}.png`,
         fullPage: true
       });
 
@@ -58,7 +58,7 @@ test.describe('relatórios — captura visual rebrand', () => {
 
       await comparisonCard.scrollIntoViewIfNeeded();
       await page.screenshot({
-        path: `../docs/ai-reports/relatorios-rebrand-comparativo-${viewport.name}.png`,
+        path: `../docs/capturas-visuais/relatorios-rebrand-comparativo-${viewport.name}.png`,
         fullPage: false
       });
     }

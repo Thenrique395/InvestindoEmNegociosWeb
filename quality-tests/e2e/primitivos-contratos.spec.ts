@@ -13,7 +13,7 @@
 import { expect, test } from '@playwright/test';
 import { setupAuthenticatedApp } from './support/authenticated-app';
 
-const OUT = '../docs/ai-reports/primitivos';
+const OUT = '../docs/capturas-visuais/primitivos';
 
 test.use({ deviceScaleFactor: 2 });
 
