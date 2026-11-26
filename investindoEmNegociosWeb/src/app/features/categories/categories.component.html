@@ -7,9 +7,13 @@
       : 'Organize receitas e despesas para entender melhor sua vida financeira.'"
     [hasMeta]="false">
     <div page-actions class="cat-actions">
-      <button type="button" class="btn-primary sm" (click)="abrirModal()">
-        <span aria-hidden="true">+</span> Nova categoria
-      </button>
+      @if (canManage) {
+        <button type="button" class="btn-primary sm" (click)="abrirModal()">
+          <span aria-hidden="true">+</span> Nova categoria
+        </button>
+      } @else {
+        <a class="btn-ghost sm" routerLink="/planos">Criar categorias próprias no plano Controle</a>
+      }
     </div>
   </app-page-header>
 

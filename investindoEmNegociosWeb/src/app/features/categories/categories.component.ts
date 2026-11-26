@@ -6,6 +6,8 @@ import { CategoriesService, CategoryDto, CategoryType } from '../../core/categor
 import { AdminCategoriesService, AdminCategory } from '../../core/admin-categories.service';
 import { AuthService } from '../../core/auth.service';
 import { hasAtLeastRole } from '../../core/roles';
+import { APP_FEATURE_KEYS, hasFeatureForRole } from '../../core/features';
+import { RouterLink } from '@angular/router';
 import { UiFeedbackService } from '../../core/ui-feedback.service';
 import { CategoriesStore } from '../../core/categories.store';
 import { FormState } from '../../core/utils/form-state';
@@ -34,6 +36,7 @@ type CategoryFormField = 'name' | 'scope' | 'type';
   selector: 'app-categories',
   standalone: true,
   imports: [
+    RouterLink,
     FormsModule,
     FormFieldComponent,
     ModalComponent,
@@ -95,6 +98,8 @@ export class CategoriesComponent implements OnInit {
   readonly showModal = signal(false);
   readonly saving = signal(false);
   isAdmin = false;
+  /** Categoria própria é do plano Controle; no Essencial a API responde 403, então nem oferece o botão. */
+  canManage = false;
 
   readonly adminLoading = signal(false);
   readonly adminSaving = signal(false);
@@ -126,6 +131,7 @@ export class CategoriesComponent implements OnInit {
 
   ngOnInit(): void {
     this.isAdmin = hasAtLeastRole(this.authService.getRole(), 'Admin');
+    this.canManage = hasFeatureForRole(this.authService.getRole(), APP_FEATURE_KEYS.categoriesManage);
     // Tela de gestão inclui categorias inativas do usuário para permitir reativação.
     this.categoriesStore.load(undefined, undefined, false, true);
     if (this.isAdmin) this.loadAdmin();
