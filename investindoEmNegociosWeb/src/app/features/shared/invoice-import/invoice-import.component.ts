@@ -56,10 +56,10 @@ type InvoiceExtract = {
         <div class="invoice-import-modal__dialog">
           <header class="invoice-import-modal__header">
             <div class="invoice-import-modal__header-copy">
-              <p class="invoice-import-modal__eyebrow">Fatura do cartao</p>
+              <p class="invoice-import-modal__eyebrow">Fatura do cartão</p>
               <h2 class="invoice-import-modal__title">Importar fatura em PDF</h2>
               <p class="invoice-import-modal__subtitle">
-                Envie a fatura para extrair lancamentos, validar os dados e salvar com o cartao correto.
+                Envie a fatura para extrair lançamentos, validar os dados e salvar com o cartão correto.
               </p>
             </div>
             <button type="button" class="invoice-import-modal__close" (click)="close.emit()" aria-label="Fechar modal">
@@ -110,13 +110,13 @@ type InvoiceExtract = {
                   <div>
                     <h3 class="invoice-import-modal__section-title">Destino e leitura inicial</h3>
                     <p class="invoice-import-modal__section-text">
-                      Defina o cartao de destino e revise as informacoes extraidas antes de salvar.
+                      Defina o cartão de destino e revise as informações extraídas antes de salvar.
                     </p>
                   </div>
                 </div>
                 <div class="invoice-import-grid invoice-import-grid--selectors">
                   <label class="invoice-field">
-                    <span class="invoice-field__label">Cartao destino</span>
+                    <span class="invoice-field__label">Cartão destino</span>
                     <select class="invoice-field__control" [(ngModel)]="selectedCardId" (ngModelChange)="onCardChanged()">
                       <option [ngValue]="null">Selecione</option>
                       @for (card of cards; track trackByCardId($index, card)) {
@@ -127,7 +127,7 @@ type InvoiceExtract = {
                     </select>
                   </label>
                   <label class="invoice-field">
-                    <span class="invoice-field__label">Categoria padrao</span>
+                    <span class="invoice-field__label">Categoria padrão</span>
                     <select class="invoice-field__control" [(ngModel)]="selectedCategoryId">
                       <option [ngValue]="null">Sem categoria</option>
                       @for (category of categories; track trackByCategoryId($index, category)) {
@@ -141,20 +141,20 @@ type InvoiceExtract = {
                 <div class="invoice-import-grid invoice-import-grid--summary">
                   <div class="invoice-summary-card">
                     <p class="invoice-summary-card__label">Total</p>
-                    <p class="invoice-summary-card__value">{{ extract.total || 'Nao identificado' }}</p>
+                    <p class="invoice-summary-card__value">{{ extract.total || 'Não identificado' }}</p>
                   </div>
                   <div class="invoice-summary-card">
                     <p class="invoice-summary-card__label">Vencimento</p>
-                    <p class="invoice-summary-card__value">{{ extract.dueDate || 'Nao identificado' }}</p>
+                    <p class="invoice-summary-card__value">{{ extract.dueDate || 'Não identificado' }}</p>
                   </div>
                   <div class="invoice-summary-card">
                     <p class="invoice-summary-card__label">Fechamento</p>
-                    <p class="invoice-summary-card__value">{{ extract.closeDate || 'Nao identificado' }}</p>
+                    <p class="invoice-summary-card__value">{{ extract.closeDate || 'Não identificado' }}</p>
                   </div>
                   <div class="invoice-summary-card">
-                    <p class="invoice-summary-card__label">Cartao / Banco</p>
+                    <p class="invoice-summary-card__label">Cartão / Banco</p>
                     <p class="invoice-summary-card__value invoice-summary-card__value--small">
-                      {{ extract.cardName || 'Cartao' }} · {{ extract.bankName || 'Banco' }}
+                      {{ extract.cardName || 'Cartão' }} · {{ extract.bankName || 'Banco' }}
                     </p>
                   </div>
                 </div>
@@ -164,7 +164,7 @@ type InvoiceExtract = {
                   <div>
                     <h3 class="invoice-import-modal__section-title">Itens encontrados</h3>
                     <p class="invoice-import-modal__section-text">
-                      Revise a data, parcela, categoria e recorrencia antes de importar.
+                      Revise a data, parcela, categoria e recorrência antes de importar.
                     </p>
                   </div>
                   <span class="invoice-import-modal__meta">{{ extract.items.length }} item(s)</span>
@@ -175,7 +175,7 @@ type InvoiceExtract = {
                       <thead>
                         <tr>
                           <th>Data</th>
-                          <th>Descricao</th>
+                          <th>Descrição</th>
                           <th>Parcela</th>
                           <th>Categoria</th>
                           <th>Recorrencia</th>
@@ -235,7 +235,7 @@ type InvoiceExtract = {
                     </table>
                   </div>
                   <p class="invoice-table-card__footnote">
-                    Dica: se algum valor nao for encontrado, voce pode ajustar manualmente antes de salvar.
+                    Dica: se algum valor não for encontrado, você pode ajustar manualmente antes de salvar.
                   </p>
                 </div>
               </section>
@@ -245,7 +245,7 @@ type InvoiceExtract = {
                     <div>
                       <h3 class="invoice-import-modal__section-title">Conciliação da fatura</h3>
                       <p class="invoice-import-modal__section-text">
-                        Compare os itens novos com ciclos existentes do cartao antes de consolidar a importacao.
+                        Compare os itens novos com ciclos existentes do cartão antes de consolidar a importação.
                       </p>
                     </div>
                     @if (reconciling) {
@@ -308,10 +308,10 @@ type InvoiceExtract = {
             </section>
             <aside class="invoice-import-modal__sidebar">
               <section class="invoice-import-modal__sidecard">
-                <h3 class="invoice-import-modal__section-title">Texto extraido</h3>
+                <h3 class="invoice-import-modal__section-title">Texto extraído</h3>
                 <p class="invoice-import-modal__section-text">Use este painel para conferir se os dados batem com a fatura original.</p>
                 <div class="invoice-import-modal__rawtext">
-                  <pre>{{ rawText || 'Nenhum texto extraido.' }}</pre>
+                  <pre>{{ rawText || 'Nenhum texto extraído.' }}</pre>
                 </div>
               </section>
             </aside>
@@ -811,7 +811,7 @@ export class InvoiceImportComponent implements OnChanges {
     const isPdfType = file.type === 'application/pdf';
     const isPdfName = file.name.toLowerCase().endsWith('.pdf');
     if (!isPdfType && !isPdfName) {
-      this.error = 'Formato nao suportado. Use um PDF.';
+      this.error = 'Formato não suportado. Use um PDF.';
       input.value = '';
       return;
     }
@@ -848,7 +848,7 @@ export class InvoiceImportComponent implements OnChanges {
       },
       error: (err) => {
         this.changeDetector.markForCheck();
-        this.error = extractApiErrorMessage(err, 'Nao foi possivel ler o PDF.');
+        this.error = extractApiErrorMessage(err, 'Não foi possível ler o PDF.');
       },
       complete: () => {
         this.changeDetector.markForCheck();
