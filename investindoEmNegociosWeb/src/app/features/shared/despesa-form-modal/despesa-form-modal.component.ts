@@ -12,6 +12,7 @@ import { UiFeedbackService } from '../../../core/ui-feedback.service';
 import { maskDateDDMMYYYY, maskMoneyInput } from '../../../core/utils/input-mask';
 import { formatLocaleDate, formatNumberValue, parseLocaleDate, parseLocalizedNumber } from '../../../core/utils/locale-utils';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.utils';
+import { installmentValueLabel } from '../../../core/utils/installment-split';
 import { cardLabel } from '../../../core/utils/card-label';
 
 /**
@@ -136,7 +137,7 @@ export class DespesaFormModalComponent implements OnInit {
     const valor = parseLocalizedNumber(this.valorInput);
     if (!valor) return this.valorInput;
     const parcelas = this.parcelar && this.parcelasCount > 1 ? this.parcelasCount : 1;
-    return formatNumberValue(valor / parcelas);
+    return installmentValueLabel(valor, parcelas, formatNumberValue) || this.valorInput;
   }
 
   get cartaoSelecionadoLabel(): string {
@@ -262,6 +263,8 @@ export class DespesaFormModalComponent implements OnInit {
         parcelaNumero: parcelas > 1 ? 1 : undefined,
         parcelasTotal: parcelas > 1 ? parcelas : undefined,
         serieId: parcelas > 1 ? serieId : undefined,
+        // O usuário digita o TOTAL da compra; a API divide entre as parcelas (COR-1).
+        valorEhTotal: parcelas > 1 && !this.fixa,
         fixa: this.fixa,
         fixaMeses
       })

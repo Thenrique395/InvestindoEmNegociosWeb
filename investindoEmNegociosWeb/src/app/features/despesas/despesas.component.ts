@@ -21,7 +21,7 @@ import { ApiDataService, StoredExpense, StoredCard } from '../../core/data/api-d
 import { DespesasListaComponent } from './despesas-lista.component';
 import { DespesasFormComponent } from '../shared/despesas-form/despesas-form.component';
 import { CartaoFormComponent } from '../shared/cartao-form/cartao-form.component';
-import { InstallmentsService } from '../../core/installments.service';
+import { InstallmentsService, isAlreadyPaidError } from '../../core/installments.service';
 import { InstallmentStatus, toInstallmentStatus } from '../../core/types/money-types';
 import { CategoriesService, CategoryDto } from '../../core/categories.service';
 import { AccountsService, AccountResponse } from '../../core/accounts.service';
@@ -74,6 +74,7 @@ import {
   parseLocalizedNumber
 } from '../../core/utils/locale-utils';
 import { SelectMenuComponent } from '../../shared/select-menu/select-menu.component';
+import { installmentValueLabel } from '../../core/utils/installment-split';
 import { AppCurrencyPipe } from '../../shared/app-currency.pipe';
 
 @Component({
@@ -516,7 +517,7 @@ export class DespesasComponent implements OnInit {
     if (!valor) return this.valorInput;
 
     const parcelas = this.parcelar && this.parcelasCount > 1 ? this.parcelasCount : 1;
-    return formatNumberValue(valor / parcelas);
+    return installmentValueLabel(valor, parcelas, formatNumberValue) || this.valorInput;
   }
 
   private categoriaMatch(expense: StoredExpense): boolean { return matchesExpenseCategory(expense, this.filtroCategoria); }
@@ -861,7 +862,9 @@ export class DespesasComponent implements OnInit {
       paidAt: new Date().toISOString(),
       methodId: null,
       note: null,
-      accountId: this.canChooseAccount ? this.contaBaixaId : null
+      accountId: this.canChooseAccount ? this.contaBaixaId : null,
+      // Quita o saldo: parcela de 1.000 com 400 pagos baixa só 600 (COR-2).
+      payRemaining: true
     };
     this.loadingPagar.set(true);
     if (this.canChooseAccount) {
@@ -876,7 +879,12 @@ export class DespesasComponent implements OnInit {
         this.db.refresh(true);
         this.setAlerta('Despesa marcada como paga.', 3000, 'success');
       },
-      error: () => {
+      error: (err: unknown) => {
+        if (isAlreadyPaidError(err)) {
+          this.db.refresh(true);
+          this.setAlerta('Esta despesa já estava paga.', 3000, 'info');
+          return;
+        }
         this.setAlerta('Falha ao marcar como paga.', 3000, 'error');
       }
     });
@@ -899,7 +907,8 @@ export class DespesasComponent implements OnInit {
         paidAt: new Date().toISOString(),
         methodId: null,
         note: null,
-        accountId: this.canChooseAccount ? this.contaBaixaId : null
+        accountId: this.canChooseAccount ? this.contaBaixaId : null,
+        payRemaining: true
       })
     );
 
@@ -916,7 +925,12 @@ export class DespesasComponent implements OnInit {
         this.db.refresh(true);
         this.setAlerta('Pagamentos registrados com sucesso.', 3000, 'success');
       },
-      error: () => {
+      error: (err: unknown) => {
+        if (isAlreadyPaidError(err)) {
+          this.db.refresh(true);
+          this.setAlerta('Alguma despesa já estava paga. A lista foi atualizada.', 3500, 'info');
+          return;
+        }
         this.setAlerta('Falha ao marcar pagamentos.', 3000, 'error');
       }
     });
@@ -1128,6 +1142,8 @@ export class DespesasComponent implements OnInit {
       parcelaNumero: parcelas > 1 ? 1 : undefined,
       parcelasTotal: parcelas > 1 ? parcelas : undefined,
       serieId: parcelas > 1 ? serieId : undefined,
+      // O usuário digita o TOTAL da compra; a API divide entre as parcelas (COR-1).
+      valorEhTotal: parcelas > 1 && !this.fixa,
       fixa: this.fixa,
       fixaMeses
     })

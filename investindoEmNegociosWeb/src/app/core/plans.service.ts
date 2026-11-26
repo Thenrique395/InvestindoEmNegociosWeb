@@ -58,6 +58,8 @@ export interface CreatePlanPayload {
   defaultPaymentMethodId?: number | null;
   categoryId?: string | null;
   cardId?: string | null;
+  /** Compra parcelada: valor TOTAL. A API divide entre as parcelas (só na criação). */
+  totalAmount?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })

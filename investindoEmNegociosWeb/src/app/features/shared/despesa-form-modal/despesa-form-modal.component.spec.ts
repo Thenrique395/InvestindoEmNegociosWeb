@@ -147,6 +147,30 @@ describe('DespesaFormModalComponent', () => {
     expect(db.addExpense).toHaveBeenCalledWith(jasmine.objectContaining({ parcelasTotal: 36 }));
   });
 
+  it('compra parcelada é gravada pelo total (a API divide as parcelas)', () => {
+    db.emitCards([{ id: 'card1', bandeira: '1', numero: '1234567890123456' } as StoredCard]);
+    component.ngOnInit();
+    preencher();
+    component.onFormaPagamentoChange('cartao');
+    component.parcelar = true;
+    component.parcelasCount = 3;
+
+    component.salvar();
+
+    expect(db.addExpense).toHaveBeenCalledWith(
+      jasmine.objectContaining({ valor: 318.42, parcelasTotal: 3, valorEhTotal: true })
+    );
+  });
+
+  it('mostra a 1ª parcela separada quando ela absorve centavos', () => {
+    component.ngOnInit();
+    component.onValorChange('10000');
+    component.parcelar = true;
+    component.parcelasCount = 3;
+
+    expect(component.valorParcelaLabel).toBe('1ª 33,34 · demais 33,33');
+  });
+
   it('mostra o valor por parcela ao parcelar', () => {
     component.ngOnInit();
     component.onValorChange('120000');

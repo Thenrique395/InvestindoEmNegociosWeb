@@ -40,6 +40,7 @@ import { FocusStepComponent } from './steps/focus-step.component';
 import { PreferencesStepComponent } from './steps/preferences-step.component';
 import { ProfileStepComponent } from './steps/profile-step.component';
 import { AccountStepComponent } from './steps/account-step.component';
+import { baseInstallmentAmount, installmentValueLabel } from '../../core/utils/installment-split';
 import { CartaoFormComponent } from '../shared/cartao-form/cartao-form.component';
 
 @Component({
@@ -546,7 +547,8 @@ export class OnboardingComponent implements OnInit {
     if (!valor) return this.modalExpenseAmountInput;
 
     const parcelas = this.modalExpenseParcelar && this.modalExpenseParcelas > 1 ? this.modalExpenseParcelas : 1;
-    return (valor / parcelas).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return installmentValueLabel(valor, parcelas, fmt) || this.modalExpenseAmountInput;
   }
 
   /**
@@ -906,6 +908,7 @@ export class OnboardingComponent implements OnInit {
     let installmentsCount: number | null = 1;
     let frequency: 'Monthly' | null = null;
     let launchAmount = amount;
+    let totalAmount: number | null = null;
 
     if (this.modalExpenseFixa) {
       if (this.modalExpenseFixaMeses && this.modalExpenseFixaMeses > 1) {
@@ -919,6 +922,9 @@ export class OnboardingComponent implements OnInit {
     } else if (this.modalExpenseFormaPagamento === 'cartao' && this.modalExpenseParcelar && this.modalExpenseParcelas > 1) {
       schedule = 'Installments';
       installmentsCount = this.modalExpenseParcelas;
+      // Compra parcelada: o valor digitado é o TOTAL; a API divide entre as parcelas (COR-1).
+      totalAmount = amount;
+      launchAmount = baseInstallmentAmount(amount, this.modalExpenseParcelas);
     }
 
     const payload: CreatePlanPayload = {
@@ -931,7 +937,8 @@ export class OnboardingComponent implements OnInit {
       installmentsCount,
       categoryId: this.modalExpense.categoryId,
       defaultPaymentMethodId: this.modalExpenseFormaPagamentoId,
-      cardId: this.modalExpenseFormaPagamento === 'cartao' ? this.modalExpenseCartaoId : null
+      cardId: this.modalExpenseFormaPagamento === 'cartao' ? this.modalExpenseCartaoId : null,
+      ...(totalAmount !== null ? { totalAmount } : {})
     };
 
     this.savingExpenseModal = true;

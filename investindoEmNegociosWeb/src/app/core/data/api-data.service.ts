@@ -8,6 +8,7 @@ import { InstallmentStatus, toInstallmentStatus } from '../types/money-types';
 import { CategoriesService } from '../categories.service';
 import { AuthService } from '../auth.service';
 import { ReceitasSummaryService, IncomeMonthSummary, IncomeSummaryResponse } from '../receitas-summary.service';
+import { baseInstallmentAmount } from '../utils/installment-split';
 import { formatLocaleDateFromIso, toIsoDateFromLocale } from '../utils/locale-utils';
 
 export interface StoredExpense {
@@ -32,6 +33,11 @@ export interface StoredExpense {
   statementDueDate?: string | null;
   statementReference?: string | null;
   paymentMethodId?: number | null;
+  /**
+   * Só na criação de compra parcelada: `valor` é o TOTAL da compra e a API divide entre as
+   * parcelas. Na edição, `valor` é sempre o valor de cada parcela.
+   */
+  valorEhTotal?: boolean;
 }
 
 export interface StoredCard {
@@ -258,7 +264,8 @@ export class ApiDataService {
       paidAt: new Date().toISOString(),
       methodId: null,
       note: null,
-      accountId: accountId || null
+      accountId: accountId || null,
+      payRemaining: true
     }).pipe(
       tap(() => {
         this.setIncomeStatusLocal(installmentId, 'PAID');
@@ -273,7 +280,8 @@ export class ApiDataService {
       paidAt: new Date().toISOString(),
       methodId: null,
       note: null,
-      accountId: accountId || null
+      accountId: accountId || null,
+      payRemaining: true
     }).pipe(
       tap(() => {
         this.setExpenseStatusLocal(installmentId, 'PAID');
@@ -672,7 +680,9 @@ export class ApiDataService {
 
     const parcelas = expense.parcelasTotal && expense.parcelasTotal > 1 ? expense.parcelasTotal : 1;
     const schedule: ScheduleType = parcelas > 1 ? 'Installments' : 'OneTime';
-    const amount = expense.valor;
+    const informouTotal = schedule === 'Installments' && !!expense.valorEhTotal;
+    // Com o total, `amount` é só o valor-base (a API recalcula a partir de `totalAmount`).
+    const amount = informouTotal ? baseInstallmentAmount(expense.valor, parcelas) : expense.valor;
 
     return {
       type: 'Expense',
@@ -684,7 +694,8 @@ export class ApiDataService {
       frequency: null,
       installmentsCount: schedule === 'Installments' ? parcelas : 1,
       cardId: expense.cartao || null,
-      defaultPaymentMethodId: expense.paymentMethodId ?? null
+      defaultPaymentMethodId: expense.paymentMethodId ?? null,
+      ...(informouTotal ? { totalAmount: expense.valor } : {})
     };
   }
 

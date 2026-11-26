@@ -21,7 +21,7 @@ import { TxMobileListComponent, TxMobileItem } from '../../shared/transactions/t
 import { DisplayInstallmentStatus, resolveInstallmentStatus, incomeStatusLabel, installmentStatusIcon, installmentStatusTone } from '../../core/utils/status';
 import { UiFeedbackService } from '../../core/ui-feedback.service';
 import { AccountsService, AccountResponse } from '../../core/accounts.service';
-import { InstallmentsService } from '../../core/installments.service';
+import { InstallmentsService, isAlreadyPaidError } from '../../core/installments.service';
 import { TooltipComponent } from '../../shared/tooltip/tooltip.component';
 import { TransactionSummaryCardComponent } from '../../shared/transactions/transaction-summary-card.component';
 import { ComparisonPillComponent } from '../../shared/comparison-pill/comparison-pill.component';
@@ -725,7 +725,12 @@ export class ReceitasComponent implements OnInit {
           this.selectedIds.clear();
           this.setAlerta('Receitas marcadas como recebidas.', 2500, 'success');
         },
-        error: () => {
+        error: (err: unknown) => {
+          if (isAlreadyPaidError(err)) {
+            this.db.refreshIncomes(this.mesKey(), true);
+            this.setAlerta('Alguma receita já estava recebida. A lista foi atualizada.', 3000, 'info');
+            return;
+          }
           this.setAlerta('Falha ao marcar receitas como recebidas.', 2500, 'error');
         }
       });
