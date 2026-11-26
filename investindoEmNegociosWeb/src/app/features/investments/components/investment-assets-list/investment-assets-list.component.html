@@ -72,9 +72,12 @@
     <ng-template appResponsiveListCell="marketPrice" let-position>
       <span class="price-source-cell" [class.price-source-cell--fallback]="marketPrice(position) === null">
         @if (marketPrice(position) !== null) {
-          <span>{{ marketPrice(position) | appCurrency:position.currency }}</span>
+          <span [title]="position.marketSource || 'Última cotação disponível'">{{ marketPrice(position) | appCurrency:position.currency }}</span>
+          @if (position.marketAsOf) {
+            <small class="muted">{{ position.marketAsOf | date:'dd/MM/yyyy':'UTC' }}</small>
+          }
         } @else {
-          <span class="muted" title="Sem cotação em tempo real. Exibindo preço médio da posição.">
+          <span class="muted" title="Sem cotação disponível. Exibindo preço médio da posição.">
             {{ position.avgPrice | appCurrency:position.currency }}
           </span>
         }

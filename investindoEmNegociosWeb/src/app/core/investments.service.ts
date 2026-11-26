@@ -57,6 +57,7 @@ export interface InvestmentPosition {
   marketLogoUrl?: string | null;
   marketSource?: string | null;
   marketProvider?: string | null;
+  marketAsOf?: string | null;
 }
 
 export interface InvestmentPositionRequest {
