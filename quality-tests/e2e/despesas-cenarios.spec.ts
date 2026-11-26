@@ -181,11 +181,46 @@ test.describe('Despesas — formulário', () => {
 
     await modal.locator('.toggle-field__switch').first().click();
     await modal.getByRole('spinbutton', { name: 'Número de parcelas' }).fill('3');
+    await modal.getByRole('spinbutton', { name: 'Número de parcelas' }).press('Tab');
+    // O valor digitado é o TOTAL da compra; a tela mostra quanto fica cada parcela (COR-1).
+    await expect(modal.getByLabel('Valor de cada')).toHaveValue('300,00');
     await modal.getByRole('button', { name: 'Salvar despesa' }).click();
     await page.waitForTimeout(1200);
 
-    expect(base.planos.find((p) => p.title === 'Notebook')?.installmentsCount).toBe(3);
-    expect(base.parcelas.filter((i) => i.planId === base.planos.find((p) => p.title === 'Notebook')?.id)).toHaveLength(3);
+    const plano = base.planos.find((p) => p.title === 'Notebook');
+    expect(plano?.installmentsCount).toBe(3);
+    expect(base.planosEnviados.at(-1)?.['totalAmount']).toBe(900);
+    expect(base.parcelas.filter((i) => i.planId === plano?.id).map((i) => i.amount)).toEqual([300, 300, 300]);
+  });
+
+  test('parcelada com centavos: a 1ª parcela absorve a diferença e o total bate', async ({ page }) => {
+    const base = new BaseDespesas();
+    await abrir(page, base);
+
+    await page.getByRole('button', { name: 'Adicionar despesa' }).first().click();
+    const modal = page.getByRole('dialog');
+    await modal.getByPlaceholder('Ex.: mercado, farmácia, aluguel').fill('Fone');
+    await modal.getByPlaceholder('0,00').fill('100,00');
+    await modal.getByRole('textbox', { name: 'Vencimento' }).fill(diaDoMes(10));
+    await modal.getByRole('combobox', { name: 'Categoria da despesa' }).click();
+    await page.getByRole('listbox').getByRole('option').first().click();
+    await modal.getByRole('combobox', { name: 'Forma de pagamento' }).click();
+    await page.getByRole('listbox').getByRole('option', { name: /cartão de crédito/i }).click();
+    await modal.getByRole('combobox', { name: 'Cartão do lançamento' }).click();
+    await page.getByRole('listbox').getByRole('option').first().click();
+
+    await modal.locator('.toggle-field__switch').first().click();
+    await modal.getByRole('spinbutton', { name: 'Número de parcelas' }).fill('3');
+    await modal.getByRole('spinbutton', { name: 'Número de parcelas' }).press('Tab');
+    await expect(modal.getByLabel('Valor de cada')).toHaveValue('1ª 33,34 · demais 33,33');
+    await modal.getByRole('button', { name: 'Salvar despesa' }).click();
+    await page.waitForTimeout(1200);
+
+    const plano = base.planos.find((p) => p.title === 'Fone');
+    const valores = base.parcelas.filter((i) => i.planId === plano?.id).map((i) => i.amount);
+    expect(base.planosEnviados.at(-1)?.['totalAmount']).toBe(100);
+    expect(valores).toEqual([33.34, 33.33, 33.33]);
+    expect(Math.round(valores.reduce((a, v) => a + v, 0) * 100)).toBe(10000);
   });
 
   test('erro da API ao salvar mantém o formulário aberto', async ({ page }) => {
@@ -233,6 +268,9 @@ test.describe('Despesas — seleção e ações em lote', () => {
 
     expect(base.parcelaDe('Conta de luz')?.status).toBe('Paid');
     await expect(linha(page, 'Conta de luz')).toContainText(/Paga/i);
+    // Cada baixa vai com chave de idempotência: um clique repetido não paga duas vezes (COR-2).
+    expect(base.chavesDePagamento).toHaveLength(1);
+    expect(base.chavesDePagamento[0]).toMatch(/^[0-9a-f-]{20,}$/i);
   });
 
   test('erro da API na baixa avisa e mantém a despesa em aberto', async ({ page }) => {

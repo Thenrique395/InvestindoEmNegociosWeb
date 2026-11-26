@@ -78,10 +78,28 @@ export function diaDoMes(dia: number): string {
   return `${String(dia).padStart(2, '0')}/${String(hoje.getMonth() + 1).padStart(2, '0')}/${hoje.getFullYear()}`;
 }
 
+/**
+ * Mesma divisão da API (InstallmentSplitter): centavos exatos, a 1ª parcela absorve a diferença.
+ * 100,00 em 3x → [33,34, 33,33, 33,33].
+ */
+export function dividirTotal(total: number, parcelas: number): number[] {
+  const centavos = Math.round(total * 100);
+  const base = Math.floor(centavos / parcelas);
+  const valores = Array.from({ length: parcelas }, () => base / 100);
+  valores[0] = (base + centavos - base * parcelas) / 100;
+  return valores;
+}
+
 export class BaseDespesas {
   readonly planos: Plano[] = [];
   readonly parcelas: Parcela[] = [];
   readonly pagamentos: Pagamento[] = [];
+
+  /** Corpos dos POST /plans recebidos, para conferir o que o front mandou (ex.: totalAmount). */
+  readonly planosEnviados: Array<Record<string, unknown>> = [];
+
+  /** Chave de idempotência de cada POST de pagamento (cabeçalho ou corpo), na ordem recebida. */
+  readonly chavesDePagamento: Array<string | null> = [];
 
   falhaProgramada: FalhaProgramada | null = null;
 
@@ -204,7 +222,12 @@ export class BaseDespesas {
 
       if (req.method() === 'POST') {
         const payload = JSON.parse(req.postData() || '{}');
+        this.planosEnviados.push(payload);
         const total = Math.max(1, Number(payload.installmentsCount || 1));
+        // Com totalAmount (compra parcelada pelo total), a API divide; sem ele, repete amount.
+        const valores = payload.totalAmount
+          ? dividirTotal(Number(payload.totalAmount), total)
+          : Array.from({ length: total }, () => Number(payload.amount || 0));
         const criado = this.addPlano(
           {
             title: payload.title,
@@ -215,7 +238,7 @@ export class BaseDespesas {
             installmentsCount: payload.installmentsCount ?? null,
             startDate: payload.startDate
           },
-          Array.from({ length: total }, (_, i) => ({ dueDate: payload.startDate, installmentNo: i + 1 }))
+          valores.map((amount, i) => ({ dueDate: payload.startDate, installmentNo: i + 1, amount }))
         );
         await route.fulfill({ status: 201, json: criado });
         return;
@@ -269,6 +292,9 @@ export class BaseDespesas {
       }
 
       if (req.method() === 'POST' && ultimo === 'payments') {
+        // A API aceita a chave no cabeçalho Idempotency-Key ou no corpo (idempotencyKey).
+        const corpo = JSON.parse(req.postData() || '{}');
+        this.chavesDePagamento.push(req.headers()['idempotency-key'] ?? corpo.idempotencyKey ?? null);
         const falha = this.consomeFalha('payments');
         if (falha) {
           await route.fulfill({ status: falha.status, json: { detail: falha.detail } });
