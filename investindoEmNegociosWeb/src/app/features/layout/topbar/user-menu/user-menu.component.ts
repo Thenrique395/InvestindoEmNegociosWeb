@@ -9,6 +9,7 @@ import {
   viewChild
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { planLabelForRole } from '../../../../core/plan-labels';
 import { UserRole } from '../../../../core/roles';
 
 export type UserMenuRouteReload = {
@@ -16,7 +17,7 @@ export type UserMenuRouteReload = {
   event?: Event;
 };
 
-type UserMenuIcon = 'profile' | 'subscription' | 'preferences' | 'security' | 'spaces' | 'data';
+type UserMenuIcon = 'profile' | 'subscription' | 'preferences' | 'security' | 'data';
 
 type UserMenuItem = {
   path: string;
@@ -30,16 +31,9 @@ const MENU_ITEMS: UserMenuItem[] = [
   { path: '/assinatura', label: 'Minha assinatura', description: 'Plano, cobrança e acesso', icon: 'subscription' },
   { path: '/preferencias', label: 'Preferências', description: 'Moeda, idioma e alertas', icon: 'preferences' },
   { path: '/seguranca', label: 'Segurança', description: 'Sessões, acessos e proteção', icon: 'security' },
-  { path: '/espacos', label: 'Espaços', description: 'Separe contas e lançamentos por área', icon: 'spaces' },
   { path: '/dados', label: 'Dados da conta', description: 'Exportação, backup e exclusão', icon: 'data' }
 ];
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  Basic: 'Perfil Básico',
-  Intermediate: 'Perfil Intermediário',
-  Advanced: 'Perfil Avançado',
-  Admin: 'Administrador'
-};
 
 @Component({
   selector: 'app-user-menu',
@@ -61,7 +55,8 @@ export class UserMenuComponent {
   readonly logoutRequested = output<void>();
 
   readonly menuItems = MENU_ITEMS;
-  readonly roleLabel = computed(() => ROLE_LABELS[this.role() ?? 'Basic']);
+  // Mesmo rótulo da sidebar ("Plano Controle"): antes o topo dizia "Perfil Intermediário".
+  readonly roleLabel = computed(() => planLabelForRole(this.role() ?? 'Basic'));
 
   private readonly dropdown = viewChild<ElementRef<HTMLElement>>('dropdown');
 

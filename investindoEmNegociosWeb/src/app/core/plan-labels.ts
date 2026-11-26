@@ -1,4 +1,4 @@
-import { MARKETING_PLANS } from './marketing-plans';
+import { findMarketingPlan } from './marketing-plans';
 import type { UserRole } from './roles';
 
 /**
@@ -22,6 +22,6 @@ export function planLabelForRole(role: UserRole | null | undefined): string {
   if (role === 'Admin') return 'Administrador';
 
   const code = ROLE_TO_PLAN_CODE[role];
-  const plan = MARKETING_PLANS.find((p) => p.code === code);
-  return plan ? `Plano ${plan.name}` : '';
+  // findMarketingPlan inclui planos fora de venda: quem já tem Patrimônio continua vendo o nome certo.
+  return `Plano ${findMarketingPlan(code).name}`;
 }

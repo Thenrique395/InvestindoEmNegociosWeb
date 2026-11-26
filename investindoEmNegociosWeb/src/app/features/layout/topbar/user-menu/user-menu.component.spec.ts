@@ -18,7 +18,8 @@ describe('UserMenuComponent', () => {
   }
 
   it('roleLabel mapeia o papel e cai em Basic quando nulo', () => {
-    expect(roleLabelFor('Intermediate')).toBe('Perfil Intermediário');
+    expect(roleLabelFor('Intermediate')).toBe('Plano Controle');
+    expect(roleLabelFor('Admin')).toBe('Administrador');
     expect(roleLabelFor(null)).toBe(roleLabelFor('Basic'));
   });
 

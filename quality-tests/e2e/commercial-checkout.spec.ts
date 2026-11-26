@@ -24,9 +24,10 @@ test.describe('commercial checkout', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           checkoutId: '11111111-1111-1111-1111-111111111111',
-          provider: 'stripe',
+          provider: 'mercado_pago',
           status: 'Pending',
-          checkoutUrl: 'http://127.0.0.1:4300/checkout/sucesso?session_id=cs_test_123&checkout_id=11111111-1111-1111-1111-111111111111',
+          // O Mercado Pago volta para a tela de sucesso com ?checkout_id= (DEC-2).
+          checkoutUrl: 'http://127.0.0.1:4300/checkout/sucesso?checkout_id=11111111-1111-1111-1111-111111111111',
           planCode: 'advanced',
           billingCycle: 'Yearly',
           amount: 599,
@@ -36,20 +37,20 @@ test.describe('commercial checkout', () => {
       });
     });
 
-    await page.route('**/api/v1/billing/checkout-status/by-session/cs_test_123', async (route) => {
+    await page.route('**/api/v1/billing/checkout-status/11111111-1111-1111-1111-111111111111', async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           checkoutId: '11111111-1111-1111-1111-111111111111',
-          provider: 'stripe',
+          provider: 'mercado_pago',
           status: 'Paid',
           planCode: 'advanced',
           billingCycle: 'Yearly',
           amount: 599,
           currency: 'BRL',
-          providerCheckoutId: 'cs_test_123',
-          providerSubscriptionId: 'sub_123',
+          providerCheckoutId: 'preapproval_123',
+          providerSubscriptionId: 'preapproval_123',
           providerPaymentStatus: 'paid',
           requiresLogin: false,
           canRetry: false,
@@ -140,7 +141,7 @@ test.describe('commercial checkout', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           checkoutId,
-          provider: 'stripe',
+          provider: 'mercado_pago',
           status: 'Failed',
           planCode: 'intermediate',
           billingCycle: 'Monthly',
@@ -173,7 +174,7 @@ test.describe('commercial checkout', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           checkoutId,
-          provider: 'stripe',
+          provider: 'mercado_pago',
           status: 'Pending',
           planCode: 'intermediate',
           billingCycle: 'Monthly',
@@ -206,7 +207,7 @@ test.describe('commercial checkout', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           checkoutId,
-          provider: 'stripe',
+          provider: 'mercado_pago',
           status: 'Failed',
           planCode: 'advanced',
           billingCycle: 'Yearly',

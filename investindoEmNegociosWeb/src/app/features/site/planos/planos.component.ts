@@ -82,7 +82,7 @@ export class PlanosComponent implements OnDestroy {
     this.meta.updateTag({
       name: 'description',
       content:
-        'Compare os planos Essencial, Controle e Patrimônio e escolha o ideal para sua rotina financeira. Comece grátis, sem cartão de crédito.',
+        'Compare os planos Essencial e Controle e escolha o ideal para sua rotina financeira. Comece grátis, sem cartão de crédito.',
     });
   }
 

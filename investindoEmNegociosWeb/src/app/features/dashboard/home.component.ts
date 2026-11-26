@@ -78,6 +78,7 @@ import { netWorthDelta } from './dashboard-overview.model';
 import { BudgetResponse, BudgetService } from '../../core/budget.service';
 import { BudgetItemView, BudgetOverview, buildBudgetItemViews, buildBudgetOverview } from '../../core/budget-overview.model';
 import { InvestmentPosition, InvestmentsService } from '../../core/investments.service';
+import { APP_FEATURE_KEYS, AppFeatureKey, hasFeatureForRole } from '../../core/features';
 import { buildInvestmentsOverview, InvestmentsOverview } from '../../core/investments-overview.model';
 
 type InsightDiagnostics = {
@@ -1042,6 +1043,11 @@ export class HomeComponent implements OnInit {
     return this.cards.length > 0;
   }
 
+  /** Feature efetiva (plano + overrides + módulos desligados no lançamento), como a API decide. */
+  hasFeature(feature: AppFeatureKey): boolean {
+    return hasFeatureForRole(this.currentRole, feature);
+  }
+
   hasAccess(minRole: UserRole): boolean {
     return hasAtLeastRole(this.currentRole, minRole);
   }
@@ -1615,7 +1621,8 @@ export class HomeComponent implements OnInit {
   }
 
   private loadAiHealth(): void {
-    if (!this.isLogged || !this.hasAccess('Advanced')) {
+    // Checa a feature, não o plano: com o módulo desligado (DEC-1) a API responderia 403.
+    if (!this.isLogged || !this.hasAccess('Advanced') || !this.hasFeature(APP_FEATURE_KEYS.financialAssistantAccess)) {
       this.aiHealth = null;
       return;
     }
@@ -1830,7 +1837,7 @@ export class HomeComponent implements OnInit {
   }
 
   private loadBudgetSummary(): void {
-    if (!this.isLogged || !this.hasAccess('Intermediate')) {
+    if (!this.isLogged || !this.hasFeature(APP_FEATURE_KEYS.budgetAccess)) {
       this.budgetSummary = null;
       return;
     }
@@ -1852,7 +1859,7 @@ export class HomeComponent implements OnInit {
   }
 
   private loadInvestmentPositions(): void {
-    if (!this.isLogged || !this.hasAccess('Advanced')) {
+    if (!this.isLogged || !this.hasFeature(APP_FEATURE_KEYS.investmentsAccess)) {
       this.investmentPositions = [];
       return;
     }

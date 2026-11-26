@@ -80,7 +80,7 @@ export class ProdutoComponent {
     inject(Title).setTitle('O produto — Investindo em Negócios');
     inject(Meta).updateTag({
       name: 'description',
-      content: 'Painel, cartões, metas e orçamento em uma tela só. Veja como o sistema funciona.',
+      content: 'Painel, cartões, metas e calendário em uma tela só. Veja como o sistema funciona.',
     });
   }
 

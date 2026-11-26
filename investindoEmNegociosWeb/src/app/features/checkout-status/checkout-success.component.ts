@@ -30,16 +30,13 @@ export class CheckoutSuccessComponent {
     const destroyRef = inject(DestroyRef);
 
     route.queryParamMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((params) => {
-      const sessionId = params.get('session_id');
-      const checkoutId = params.get('checkout_id');
+      // O Mercado Pago volta com ?checkout_id= (external_reference aceito por compatibilidade:
+      // é o mesmo Id do checkout).
+      const checkoutId = params.get('checkout_id') ?? params.get('external_reference');
       this.plan.set(findMarketingPlan(params.get('plan')));
       this.cycle.set(params.get('cycle') === 'Yearly' ? 'Yearly' : 'Monthly');
 
-      const request$ = sessionId
-        ? this.billingService.getCheckoutStatusBySession(sessionId)
-        : checkoutId
-          ? this.billingService.getCheckoutStatus(checkoutId)
-          : null;
+      const request$ = checkoutId ? this.billingService.getCheckoutStatus(checkoutId) : null;
 
       if (!request$) {
         this.loading.set(false);

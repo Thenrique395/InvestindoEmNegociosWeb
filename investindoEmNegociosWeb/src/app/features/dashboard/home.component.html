@@ -25,13 +25,7 @@
       <app-upgrade-cta
         planLabel="Controle"
         title="Veja o quadro completo do seu dinheiro"
-        [features]="['Patrimônio líquido', 'Saldo disponível real', 'Análise do período', 'Contas, orçamento e calendário']" />
-    }
-    @if (!isLoadingDashboard && !isBasicProfile && !hasAccess('Advanced')) {
-      <app-upgrade-cta
-        planLabel="Patrimônio"
-        title="Consolide patrimônio, contas e dívidas"
-        [features]="['Investimentos e carteira', 'Saldos por conta', 'Mapa de dívidas', 'Saúde financeira']" />
+        [features]="['Saldo disponível real', 'Fatura do cartão por competência', 'Importação de extrato e fatura', 'Relatórios mensais']" />
     }
     <div class="dashboard-grid">
       <div class="dashboard-grid__main">

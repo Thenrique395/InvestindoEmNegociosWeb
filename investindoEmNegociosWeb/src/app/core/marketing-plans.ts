@@ -19,6 +19,10 @@ export interface MarketingPlan {
   ctaLabel: string;
 }
 
+/**
+ * Planos À VENDA (DEC-4, 2026-11-23): Grátis (Essencial) e Pago (Controle). É a lista que site,
+ * página de planos e checkout mostram.
+ */
 export const MARKETING_PLANS: MarketingPlan[] = [
   {
     code: 'basic',
@@ -38,9 +42,9 @@ export const MARKETING_PLANS: MarketingPlan[] = [
       'Calculadora financeira'
     ],
     limits: [
-      'Sem gestão avançada de cartões',
+      'Sem fatura do cartão por competência',
       'Sem importação de fatura',
-      'Sem módulo de investimentos'
+      'Sem relatórios mensais'
     ],
     tag: 'GRÁTIS',
     ctaLabel: 'Começar de graça'
@@ -60,14 +64,21 @@ export const MARKETING_PLANS: MarketingPlan[] = [
       'Tudo do Essencial',
       'Cartões, faturas e fechamento por competência',
       'Importação e conciliação de PDF da fatura',
-      'Contas, transferências e saldo real'
+      'Contas, transferências e saldo real',
+      'Relatórios mensais'
     ],
-    limits: [
-      'Ainda sem carteira de investimentos completa'
-    ],
+    limits: [],
     tag: 'MAIS ESCOLHIDO',
     ctaLabel: 'Quero fazer parte'
-  },
+  }
+
+];
+
+/**
+ * Planos fora de venda: continuam existindo para quem já os tem (nome na sidebar, telas de status
+ * do checkout), mas não aparecem no site nem podem ser escolhidos no checkout.
+ */
+export const RETIRED_PLANS: MarketingPlan[] = [
   {
     code: 'advanced',
     name: 'Patrimônio',
@@ -92,6 +103,12 @@ export const MARKETING_PLANS: MarketingPlan[] = [
   }
 ];
 
+/** Qualquer plano (à venda ou não): para exibir o nome do plano de quem já o tem. */
 export function findMarketingPlan(planCode: string | null | undefined): MarketingPlan {
-  return MARKETING_PLANS.find((plan) => plan.code === planCode) ?? MARKETING_PLANS[1];
+  return [...MARKETING_PLANS, ...RETIRED_PLANS].find((plan) => plan.code === planCode) ?? MARKETING_PLANS[1];
+}
+
+/** Só planos à venda: para a escolha no checkout. Plano fora de venda cai no recomendado. */
+export function findSellablePlan(planCode: string | null | undefined): MarketingPlan {
+  return MARKETING_PLANS.find((plan) => plan.code === planCode) ?? MARKETING_PLANS.find((p) => p.recommended) ?? MARKETING_PLANS[1];
 }

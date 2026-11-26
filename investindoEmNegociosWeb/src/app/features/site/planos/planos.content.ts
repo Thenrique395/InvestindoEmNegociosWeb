@@ -24,9 +24,9 @@ export const PLANOS_NAV: readonly SiteNavLink[] = [
 
 export const PLANOS_HERO = {
   eyebrow: 'Planos',
-  title: 'Comece com clareza, pague por previsibilidade, evolua para patrimônio',
+  title: 'Comece com clareza, pague por previsibilidade',
   description:
-    'O Essencial tira você do improviso. O Controle organiza o mês com menos surpresa e menos retrabalho. O Patrimônio conecta a rotina financeira com crescimento e visão de longo prazo.',
+    'O Essencial tira você do improviso. O Controle organiza o mês com menos surpresa e menos retrabalho.',
   hint: 'Mensal para reduzir fricção na decisão',
   hintNote: 'Entre no plano certo com menor compromisso inicial e ajuste depois se precisar.',
 } as const;
@@ -47,11 +47,6 @@ export const PLANOS_PROGRESSAO = {
       title: 'Prever',
       text: 'Suba para Controle quando cartão, vencimentos e saldo real passarem a pesar no seu mês.',
     },
-    {
-      badge: '03',
-      title: 'Evoluir',
-      text: 'Vá para Patrimônio quando a sua rotina já estiver madura e a meta virar crescimento financeiro.',
-    },
   ] satisfies readonly SiteCard[],
 } as const;
 
@@ -61,14 +56,13 @@ export const PLANOS_COMPARATIVO: readonly CompareRow[] = [
     availability: [
       'Começar a organizar',
       'Operar o mês com previsibilidade',
-      'Acompanhar patrimônio e evolução',
     ],
   },
-  { feature: 'Receitas, despesas e metas', availability: [true, true, true] },
-  { feature: 'Cartões e fechamento por competência', availability: [false, true, true] },
-  { feature: 'Importação de fatura em PDF', availability: [false, true, true] },
-  { feature: 'Contas, saldo real e transferências', availability: [false, true, true] },
-  { feature: 'Investimentos e patrimônio', availability: [false, false, true] },
+  { feature: 'Receitas, despesas e metas', availability: [true, true] },
+  { feature: 'Cartões e fechamento por competência', availability: [false, true] },
+  { feature: 'Importação de fatura em PDF', availability: [false, true] },
+  { feature: 'Contas, saldo real e transferências', availability: [false, true] },
+  { feature: 'Relatórios mensais', availability: [false, true] },
 ];
 
 export const PLANOS_FAQ: readonly SiteFaqItem[] = [
@@ -80,11 +74,6 @@ export const PLANOS_FAQ: readonly SiteFaqItem[] = [
     question: 'Qual plano atende quem usa cartão todo mês?',
     answer:
       'O Controle foi desenhado para esse caso: cartões, fatura por competência e importação de PDF.',
-  },
-  {
-    question: 'Quando vale ir para Patrimônio?',
-    answer:
-      'Quando você já controla o mês e quer consolidar investimentos e patrimônio no mesmo painel.',
   },
   {
     question: 'Qual plano é mais indicado para a maioria dos usuários pagantes?',

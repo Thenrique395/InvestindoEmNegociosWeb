@@ -9,7 +9,7 @@ import { DEFAULT_META_DESCRIPTION, DEFAULT_TITLE } from '../../core/seo-defaults
 import { AuthService, RegisterPayload } from '../../core/auth.service';
 import { BillingService } from '../../core/billing.service';
 import { CheckoutIntentService } from '../../core/checkout-intent.service';
-import { MARKETING_PLANS, findMarketingPlan, MarketingBillingCycle, MarketingPlan } from '../../core/marketing-plans';
+import { MARKETING_PLANS, findMarketingPlan, findSellablePlan, MarketingBillingCycle, MarketingPlan } from '../../core/marketing-plans';
 import { SubscriptionsService } from '../../core/subscriptions.service';
 import { UiFeedbackService } from '../../core/ui-feedback.service';
 import { cpfValidator, maskCpf } from '../../core/utils/cpf.utils';
@@ -27,7 +27,7 @@ export class CheckoutComponent implements OnDestroy {
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   plans = MARKETING_PLANS;
-  selectedPlan: MarketingPlan = findMarketingPlan(null);
+  selectedPlan: MarketingPlan = findSellablePlan(null);
   selectedCycle: MarketingBillingCycle = 'Monthly';
   processing = false;
   currentStep = 1;
@@ -67,7 +67,8 @@ export class CheckoutComponent implements OnDestroy {
   ) {
     route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
         this.changeDetector.markForCheck();
-      this.selectedPlan = findMarketingPlan(params.get('plan'));
+      // Só planos à venda (DEC-4): ?plan=advanced cai no recomendado.
+      this.selectedPlan = findSellablePlan(params.get('plan'));
       this.selectedCycle = params.get('cycle') === 'Yearly' ? 'Yearly' : 'Monthly';
       this.persistIntent();
     });
@@ -87,7 +88,7 @@ export class CheckoutComponent implements OnDestroy {
     this.title.setTitle('Finalizar assinatura — Investindo em Negócios');
     this.meta.updateTag({
       name: 'description',
-      content: 'Finalize sua assinatura em poucos passos, em ambiente seguro processado pela Stripe.'
+      content: 'Finalize sua assinatura em poucos passos, em ambiente seguro do Mercado Pago.'
     });
     this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
   }
@@ -166,7 +167,7 @@ export class CheckoutComponent implements OnDestroy {
   }
 
   selectPlan(planCode: string): void {
-    const plan = findMarketingPlan(planCode);
+    const plan = findSellablePlan(planCode);
     this.router.navigate([], {
       queryParams: { plan: plan.code, cycle: this.selectedCycle },
       queryParamsHandling: 'merge'

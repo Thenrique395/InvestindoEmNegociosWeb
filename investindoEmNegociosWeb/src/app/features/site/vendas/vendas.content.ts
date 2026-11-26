@@ -117,14 +117,9 @@ export const VENDAS_RECURSOS: readonly SiteCard[] = [
     text: 'Vencimentos, recebimentos e pendências do mês em uma grade, com os próximos sete dias em destaque.',
   },
   {
-    badge: 'OR',
-    title: 'Orçamento',
-    text: 'Planejado contra realizado por categoria, com aviso claro quando uma delas estoura.',
-  },
-  {
-    badge: 'IN',
-    title: 'Investimentos',
-    text: 'Posições, proventos e evolução do patrimônio no mesmo painel do fluxo do mês.',
+    badge: 'IM',
+    title: 'Importação de fatura',
+    text: 'Envie o PDF ou o extrato e confira os lançamentos antes de salvar, sem digitar compra por compra.',
   },
 ];
 
@@ -140,10 +135,6 @@ export const VENDAS_PERSONAS: readonly SiteCard[] = [
   {
     title: 'Quem vive no cartão',
     text: 'Acompanhe fechamento, vencimento e parcelas de cada cartão sem surpresa na próxima fatura.',
-  },
-  {
-    title: 'Quem quer crescer patrimônio',
-    text: 'Depois que o mês está sob controle, conecte investimentos e acompanhe a evolução do patrimônio.',
   },
 ];
 
@@ -243,7 +234,6 @@ export const VENDAS_FOOTER_COLUMNS: readonly SiteFooterColumn[] = [
     links: [
       { label: 'YouTube', href: 'https://www.youtube.com/@investindoemnegocios' },
       { label: 'Instagram', href: 'https://www.instagram.com/investindoemnegocios' },
-      { label: 'Simulador', route: '/simulador' },
     ] satisfies readonly SiteFooterLink[],
   },
   {

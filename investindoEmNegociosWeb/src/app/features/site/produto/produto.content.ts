@@ -70,12 +70,8 @@ export const PRODUTO_PERGUNTAS: readonly SiteCard[] = [
     text: 'O calendário marca vencimentos e recebimentos, e destaca os próximos sete dias.',
   },
   {
-    title: 'Passei do orçamento?',
-    text: 'Planejado contra realizado por categoria, com aviso claro quando uma delas estoura.',
-  },
-  {
-    title: 'Meu patrimônio cresceu?',
-    text: 'Posições, proventos e evolução do patrimônio no mesmo painel do fluxo do mês.',
+    title: 'Quanto sobra no fim do mês?',
+    text: 'Receitas, despesas e parcelas futuras somadas para mostrar o que realmente fica disponível.',
   },
 ];
 
@@ -159,12 +155,12 @@ export const PRODUTO_ROTINA = {
     ],
   },
   budget: {
-    eyebrow: 'Orçamento',
-    title: 'Avisa quando estoura',
+    eyebrow: 'Metas',
+    title: 'Mostra quanto falta',
     rows: [
-      { label: 'Alimentação', percent: 118 },
-      { label: 'Moradia', percent: 88 },
-      { label: 'Transporte', percent: 64 },
+      { label: 'Reserva de emergência', percent: 72 },
+      { label: 'Viagem de férias', percent: 45 },
+      { label: 'Notebook novo', percent: 90 },
     ],
   },
   highlight: {
@@ -176,25 +172,23 @@ export const PRODUTO_ROTINA = {
 export const PRODUTO_PLANOS = {
   title: 'Comece de graça.',
   description:
-    'Os três planos usam o mesmo sistema. A diferença é o quanto da sua vida financeira você quer colocar dentro dele.',
+    'Os dois planos usam o mesmo sistema. A diferença é o quanto da sua vida financeira você quer colocar dentro dele.',
   compareTitle: 'O que muda entre os planos',
 } as const;
 
 export interface CompareRow {
   feature: string;
-  /** Na ordem: Essencial, Controle, Patrimônio. */
-  availability: readonly [boolean, boolean, boolean];
+  /** Na ordem: Essencial, Controle (DEC-4: dois planos). */
+  availability: readonly [boolean, boolean];
 }
 
 export const PRODUTO_COMPARATIVO: readonly CompareRow[] = [
-  { feature: 'Dashboard, receitas e despesas', availability: [true, true, true] },
-  { feature: 'Metas e calendário financeiro', availability: [true, true, true] },
-  { feature: 'Cartões e faturas por competência', availability: [false, true, true] },
-  { feature: 'Importação de PDF da fatura', availability: [false, true, true] },
-  { feature: 'Orçamento por categoria', availability: [false, true, true] },
-  { feature: 'Investimentos e patrimônio', availability: [false, false, true] },
-  { feature: 'Simulador de cenários', availability: [false, false, true] },
-  { feature: 'Exportação dos seus dados', availability: [true, true, true] },
+  { feature: 'Dashboard, receitas e despesas', availability: [true, true] },
+  { feature: 'Metas e calendário financeiro', availability: [true, true] },
+  { feature: 'Cartões e faturas por competência', availability: [false, true] },
+  { feature: 'Importação de PDF da fatura', availability: [false, true] },
+  { feature: 'Relatórios mensais', availability: [false, true] },
+  { feature: 'Exportação dos seus dados', availability: [true, true] },
 ];
 
 export const PRODUTO_GARANTIAS: readonly SiteCard[] = [

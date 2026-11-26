@@ -59,10 +59,6 @@ export class BillingService {
     return this.http.get<BillingCheckoutStatusResponse>(`${this.baseUrl}/checkout-status/${checkoutId}`);
   }
 
-  getCheckoutStatusBySession(sessionId: string) {
-    return this.http.get<BillingCheckoutStatusResponse>(`${this.baseUrl}/checkout-status/by-session/${encodeURIComponent(sessionId)}`);
-  }
-
   createPortalSession() {
     return this.http.post<BillingPortalSessionResponse>(`${this.baseUrl}/portal`, {});
   }
