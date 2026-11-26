@@ -1,6 +1,6 @@
 # Plano de execução — Redesign Investindo em Negócios
 
-Branch: `redesign/fase-1-base` · Base: `main` (commit `883faf1`)
+Branch de trabalho atual: `chore/revisao-geral-p0` (desde 2026-11-26). Origem do plano: `redesign/fase-1-base`, a partir da `main` (commit `883faf1`)
 
 Documento vivo. Fonte da verdade para a ordem de execução do redesign.
 
