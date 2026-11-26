@@ -9,7 +9,7 @@ export class InvoiceImportPage {
   }
 
   async expectOpen() {
-    await expect(this.modal().getByRole('heading', { level: 2, name: 'Importar fatura (PDF)' })).toBeVisible();
+    await expect(this.modal().getByRole('heading', { level: 2, name: 'Importar fatura em PDF' })).toBeVisible();
   }
 
   async uploadPdf(filePath: string) {

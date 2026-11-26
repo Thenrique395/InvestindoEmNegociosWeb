@@ -38,7 +38,7 @@ export class ExpensesPage {
     const form = this.createForm();
     await form.getByLabel('Descrição', { exact: true }).fill(name);
     await selectOption(form.getByRole('combobox', { name: 'Categoria da despesa', exact: true }), { label: categoryName });
-    await form.getByLabel('Valor', { exact: true }).fill(amount);
+    await form.getByRole('textbox', { name: /^Valor( |$)/ }).fill(amount);
     await form.getByRole('textbox', { name: 'Vencimento', exact: true }).fill(dueDateDDMMYYYY);
     const response = this.page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/plans'));
     await form.getByRole('button', { name: 'Salvar despesa' }).click();
@@ -74,7 +74,7 @@ export class ExpensesPage {
   async saveExpenseEdit(name: string, amount: string) {
     const form = this.editForm();
     await form.getByLabel('Descrição', { exact: true }).fill(name);
-    await form.getByLabel('Valor', { exact: true }).fill(amount);
+    await form.getByRole('textbox', { name: /^Valor( |$)/ }).fill(amount);
     const response = this.page.waitForResponse((res) => res.request().method() === 'PUT' && res.url().includes('/plans/'));
     await form.getByRole('button', { name: 'Salvar alterações' }).click();
     await expect.poll(async () => (await response).ok()).toBeTruthy();
@@ -110,7 +110,7 @@ export class ExpensesPage {
 
   async openInvoiceImport() {
     await this.page.getByRole('button', { name: 'Importar fatura' }).click();
-    await expect(this.page.getByRole('heading', { level: 2, name: 'Importar fatura (PDF)' })).toBeVisible();
+    await expect(this.page.getByRole('heading', { level: 2, name: 'Importar fatura em PDF' })).toBeVisible();
   }
 
   async selectDefaultInvoiceCategory(name: string) {

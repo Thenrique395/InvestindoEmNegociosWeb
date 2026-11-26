@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { getMissingLiveCredentialReason, loginWithSeededProfile } from './support/live-auth';
+import { liveFeatures } from './support/live-api';
 
 /**
  * Regressão de renderização de telas contra o BANCO REAL, usando as contas de
@@ -11,7 +12,8 @@ import { getMissingLiveCredentialReason, loginWithSeededProfile } from './suppor
  * fluxo lento/flaky de signUpAndLogin + onboarding.
  */
 
-type ScreenCheck = { path: string; assert: (page: Page) => Promise<void> };
+// `feature`: a tela é de um módulo que o servidor pode desligar (Modules:Disabled); só é conferida se liberada.
+type ScreenCheck = { path: string; assert: (page: Page) => Promise<void>; feature?: string };
 
 // Nível-agnóstico: telas variam entre h1 (page-header) e h2 (period-hero).
 function heading(_level: 1 | 2 | 3, name: string | RegExp) {
@@ -28,7 +30,7 @@ function text(value: string) {
 
 // Telas liberadas para Intermediate (e Advanced). Título = h1 do app-page-header.
 const commonScreens: ScreenCheck[] = [
-  { path: '/dashboard', assert: heading(1, 'Visão Geral Financeira') },
+  { path: '/dashboard', assert: heading(1, /^(Bom dia|Boa tarde|Boa noite),/) },
   { path: '/despesas', assert: heading(1, /^Despesas de/) },
   { path: '/receitas', assert: heading(1, /^Receitas de/) },
   { path: '/cartoes', assert: heading(1, 'Seus cartões e ciclos de fatura') },
@@ -36,20 +38,21 @@ const commonScreens: ScreenCheck[] = [
   { path: '/categorias', assert: heading(1, 'Categorias') },
   { path: '/calendario', assert: heading(1, 'Calendário Financeiro') },
   { path: '/metas', assert: heading(1, 'Metas') },
-  { path: '/orcamento', assert: heading(1, /^Orçamento ·/) },
-  { path: '/relatorios', assert: text('Relatório financeiro') },
-  { path: '/emprestimos', assert: heading(1, 'Empréstimos e amortização') },
-  { path: '/simulador', assert: heading(1, 'Simulador de cenários') },
-  { path: '/assistente', assert: heading(1, 'Pergunte com contexto real') },
+  { path: '/orcamento', assert: heading(1, /^Orçamento ·/), feature: 'budget.access' },
+  { path: '/relatorios', assert: text('Despesas por categoria') },
+  { path: '/emprestimos', assert: heading(1, 'Empréstimos e amortização'), feature: 'loans.access' },
+  { path: '/simulador', assert: heading(1, 'Simulador de cenários'), feature: 'scenarios.access' },
+  { path: '/assistente', assert: heading(1, 'Pergunte com contexto real'), feature: 'financial-assistant.access' },
   { path: '/assinatura', assert: heading(1, 'Minha assinatura') }
 ];
 
 const advancedOnlyScreens: ScreenCheck[] = [
-  { path: '/investimentos', assert: heading(1, 'Carteira e evolução') }
+  { path: '/investimentos', assert: heading(1, 'Carteira e evolução'), feature: 'investments.access' }
 ];
 
 async function checkScreens(page: Page, screens: ScreenCheck[]) {
-  for (const screen of screens) {
+  const features = await liveFeatures(page);
+  for (const screen of screens.filter((s) => !s.feature || features.has(s.feature))) {
     await test.step(`abre ${screen.path}`, async () => {
       await page.goto(screen.path, { waitUntil: 'domcontentloaded' });
       await expect(page).toHaveURL(new RegExp(`${screen.path.replace(/\//g, '\\/')}(\\?.*)?$`), { timeout: 20000 });

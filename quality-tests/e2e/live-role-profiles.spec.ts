@@ -6,6 +6,7 @@ import { ExpensesPage } from './support/page-objects/expenses.page';
 import { InvestmentsPage } from './support/page-objects/investments.page';
 import { NavigationComponent } from './support/page-objects/navigation.component';
 import { getMissingLiveCredentialReason, loginWithSeededProfile } from './support/live-auth';
+import { liveFeatures, skipIfModuleDisabled } from './support/live-api';
 
 test.describe('live role profiles', () => {
   test.skip(!process.env['RUN_LIVE_SERVER_E2E'], 'Live server E2E roda apenas sob demanda.');
@@ -50,6 +51,7 @@ test.describe('live role profiles', () => {
     test.skip(!!getMissingLiveCredentialReason('advanced'), getMissingLiveCredentialReason('advanced')!);
 
     await loginWithSeededProfile(page, 'advanced');
+    await skipIfModuleDisabled(page, 'investments.access', 'Investimentos');
     const navigation = new NavigationComponent(page);
     const investmentsPage = new InvestmentsPage(page);
 
@@ -67,6 +69,7 @@ test.describe('live role profiles', () => {
     test.skip(!!getMissingLiveCredentialReason('advanced'), getMissingLiveCredentialReason('advanced')!);
 
     await loginWithSeededProfile(page, 'advanced');
+    await skipIfModuleDisabled(page, 'investments.access', 'Investimentos');
     const investmentsPage = new InvestmentsPage(page);
 
     await investmentsPage.goto();
@@ -90,7 +93,9 @@ test.describe('live role profiles', () => {
 
     await navigation.expectLinkVisible('Dashboard');
     await navigation.expectLinkVisible('Categorias');
-    await navigation.expectLinkVisible('Investimentos');
+    // Módulo desligado no servidor é negado até para Admin (DEC-1).
+    if ((await liveFeatures(page)).has('investments.access')) await navigation.expectLinkVisible('Investimentos');
+    else await navigation.expectLinkHidden('Investimentos');
     await navigation.expectLinkVisible('Usuários');
     await navigation.expectLinkVisible('Parâmetros');
     await navigation.expectLinkVisible('Robôs');
@@ -114,6 +119,6 @@ test.describe('live role profiles', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Parâmetros do sistema' })).toBeVisible();
 
     await adminUsersPage.goto();
-    await adminUsersPage.expectUserVisible('thenrique395@gmail.com');
+    await adminUsersPage.expectUserVisible(process.env['LIVE_ADMIN_EMAIL']!);
   });
 });

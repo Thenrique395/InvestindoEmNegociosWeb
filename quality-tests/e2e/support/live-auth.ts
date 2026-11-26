@@ -138,19 +138,19 @@ export async function signUpAndLogin(page: Page, workerIndex: number, retry: num
   await page.getByLabel('Nome completo').fill(user.fullName);
   await page.getByLabel('E-mail').fill(user.email);
   await page.getByLabel('CPF').fill(user.cpf);
-  await page.getByPlaceholder('Digite sua senha').fill(user.password);
-  await page.getByPlaceholder('Confirme sua senha').fill(user.password);
+  await page.getByRole('textbox', { name: 'Senha', exact: true }).fill(user.password);
+  await page.getByRole('textbox', { name: 'Confirmar senha', exact: true }).fill(user.password);
   await page.getByLabel('Li e aceito os termos de uso e a política de privacidade.').check();
 
   let signedUp = false;
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    await page.getByRole('button', { name: 'Criar conta agora' }).click();
+    await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
     signedUp = await page
       .waitForURL(/\/login$/i, { timeout: 10000 })
       .then(() => true)
       .catch(() => false);
     if (signedUp) break;
-    await expect(page.getByRole('button', { name: 'Criar conta agora' })).toBeEnabled({ timeout: 10000 });
+    await expect(page.getByRole('button', { name: 'Criar conta', exact: true })).toBeEnabled({ timeout: 10000 });
   }
 
   await expect(page).toHaveURL(/\/login$/i, { timeout: 30000 });
@@ -165,61 +165,50 @@ export async function completeLiveOnboarding(page: Page, workerIndex: number, re
 
   await expect(page).toHaveURL(/\/onboarding$/i, { timeout: 30000 });
 
-  // Passo 1 de 4: objetivo inicial.
-  await expect(page.getByRole('heading', { level: 2, name: 'Vamos definir seu foco inicial' })).toBeVisible();
-  await page.getByText('Melhorar vida financeira', { exact: true }).click();
-  await page.getByRole('button', { name: 'Continuar para preferências' }).click();
+  // Passos 1 e 2: foco e preferências (cards animados: clique forçado).
+  await page.getByText('Melhorar vida financeira').click({ force: true });
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page.getByText('Balanceado').click({ force: true });
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
 
-  // Passo 2 de 4: preferências iniciais.
-  await expect(page.getByRole('heading', { level: 2, name: 'Escolha suas preferências' })).toBeVisible();
-  await page.getByText('Balanceado', { exact: true }).click();
-  await page.getByRole('button', { name: 'Continuar para dados básicos' }).click();
-
-  // Passo 3 de 4: dados básicos do perfil.
-  await expect(page.getByRole('heading', { level: 2, name: 'Dados Básicos' })).toBeVisible();
+  // Passo 3: dados básicos. Usuário real chega com o perfil em branco (o CPF vem do cadastro).
+  await expect(page.getByRole('heading', { level: 2, name: 'Dados básicos' })).toBeVisible();
   const cpfField = page.getByLabel('CPF');
-  if ((await cpfField.getAttribute('readonly')) === null) {
+  if ((await cpfField.getAttribute('readonly')) === null && !(await cpfField.inputValue())) {
     await cpfField.fill(user.cpf);
   }
   await page.getByLabel('Telefone').fill('81995257823');
-  await page.getByLabel('Data de nascimento').fill('1991-05-20');
+  await page.getByLabel('Data de nascimento').fill('20/05/1991');
   await page.getByLabel('Cidade').fill('Recife');
   await page.getByLabel('Estado (UF)').fill('PE');
   await page.getByLabel('País').fill('Brasil');
-  await page.getByRole('button', { name: 'Salvar e continuar para conta e lançamentos' }).click();
+  await page.getByRole('button', { name: 'Salvar e continuar', exact: true }).click();
 
-  // Passo 4 de 4: conta principal e primeiros lançamentos.
-  await expect(page.getByRole('heading', { level: 2, name: /Ative sua conta/ })).toBeVisible();
-  const accountReadyMessage = page.getByText('Conta principal criada. Agora você já pode registrar os primeiros lançamentos.');
-  if (!(await accountReadyMessage.isVisible())) {
-    await page.getByLabel('Nome da conta').fill('Conta teste live');
-    await page.getByLabel('Saldo inicial').fill('1500');
-    await page.getByRole('button', { name: 'Criar conta' }).click();
-    await expect(accountReadyMessage).toBeVisible({ timeout: 20000 });
-  }
+  // Passo 4: conta principal (criada no cadastro) e primeiros lançamentos.
+  await expect(page.getByRole('heading', { level: 2, name: 'Ative sua conta e seus primeiros movimentos' })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText('Conta principal criada. Agora você já pode registrar os primeiros lançamentos.')).toBeVisible({ timeout: 20000 });
 
   await page.getByRole('button', { name: 'Adicionar receita' }).click();
-  await expect(page.getByRole('heading', { level: 3, name: 'Adicionar receita' })).toBeVisible();
-  await page.getByLabel('Fonte').fill('Salario teste live');
-  await selectOption(page.locator('select[name="categoria"]').first(), { index: 1 });
-  await page.locator('input[name="valor"]').fill('500000');
-  await page.locator('input[name="recebimento"]').fill('09032026');
-  await page.getByRole('button', { name: 'Salvar receita' }).click();
-  await expect(page.getByText('Receita inicial cadastrada.')).toBeVisible({ timeout: 20000 });
+  const incomeDialog = page.getByRole('dialog', { name: 'Registrar uma entrada' });
+  await incomeDialog.getByRole('textbox', { name: 'Fonte' }).fill('Salario teste live');
+  await incomeDialog.getByRole('combobox', { name: 'Categoria da receita' }).click();
+  await page.getByRole('option').first().click();
+  await incomeDialog.getByRole('textbox', { name: /^Valor/ }).fill('500000');
+  await incomeDialog.getByRole('button', { name: 'Salvar receita' }).click();
+  await expect(incomeDialog).toHaveCount(0, { timeout: 20000 });
 
   await page.getByRole('button', { name: 'Adicionar despesa' }).click();
-  await expect(page.getByRole('heading', { level: 3, name: 'Adicionar lançamento' })).toBeVisible();
-  await page.getByLabel('Nome da despesa').fill('Mercado teste live');
-  await selectOption(page.locator('select[name="categoria"]').last(), { index: 1 });
-  await page.locator('input[name="valor"]').last().fill('9000');
-  await page.locator('input[name="vencimento"]').fill('09032026');
-  await page.getByRole('button', { name: 'Salvar despesa' }).click();
-  await expect(page.getByText('Despesa inicial cadastrada.')).toBeVisible({ timeout: 20000 });
+  const expenseDialog = page.getByRole('dialog', { name: 'Registrar uma saída' });
+  await expenseDialog.getByRole('textbox', { name: 'Descrição' }).fill('Mercado teste live');
+  await expenseDialog.getByRole('combobox', { name: 'Categoria da despesa' }).click();
+  await page.getByRole('option').first().click();
+  await expenseDialog.getByRole('textbox', { name: /^Valor/ }).fill('9000');
+  await expenseDialog.getByRole('button', { name: 'Salvar despesa' }).click();
+  await expect(expenseDialog).toHaveCount(0, { timeout: 20000 });
 
-  await page.getByRole('button', { name: 'Concluir onboarding' }).click();
+  await page.getByRole('button', { name: 'Concluir', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/i, { timeout: 30000 });
-  await expect(page.getByRole('heading', { level: 1, name: 'Seu mês com clareza' })).toBeVisible();
-  await expect(page.getByText('Quanto sobra')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite),/ })).toBeVisible();
 
   return user;
 }

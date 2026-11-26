@@ -38,10 +38,10 @@ async function signUpAndLogin(page: Page, workerIndex: number, retry: number) {
   await page.getByLabel('Nome completo').fill(user.fullName);
   await page.getByLabel('E-mail').fill(user.email);
   await page.getByLabel('CPF').fill(user.cpf);
-  await page.getByPlaceholder('Digite sua senha').fill(user.password);
-  await page.getByPlaceholder('Confirme sua senha').fill(user.password);
+  await page.getByRole('textbox', { name: 'Senha', exact: true }).fill(user.password);
+  await page.getByRole('textbox', { name: 'Confirmar senha', exact: true }).fill(user.password);
   await page.getByLabel('Li e aceito os termos de uso e a política de privacidade.').check();
-  await page.getByRole('button', { name: 'Criar conta agora' }).click();
+  await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
 
   await expect(page).toHaveURL(/\/login$/, { timeout: 30000 });
 

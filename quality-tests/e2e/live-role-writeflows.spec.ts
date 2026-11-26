@@ -4,7 +4,7 @@ import { ExpensesPage } from './support/page-objects/expenses.page';
 import { InvestmentsPage } from './support/page-objects/investments.page';
 import { InvoiceImportPage } from './support/page-objects/invoice-import.page';
 import { getMissingLiveCredentialReason, loginWithSeededProfile } from './support/live-auth';
-import { LIVE_API_BASE_URL, liveApi } from './support/live-api';
+import { LIVE_API_BASE_URL, createCard, liveApi, skipIfModuleDisabled } from './support/live-api';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -38,8 +38,13 @@ test.describe('live role write flows', () => {
     const fixturePath = buildLiveInvoicePdf(description);
 
     const expenseCategories = await liveApi<Array<{ id: string; name: string }>>(page, '/categories?appliesTo=Expense');
-    const category = expenseCategories.find((item) => item.name === 'Farmácias');
+    // Categoria padrão do seed (a antiga "Farmácias" saiu do catálogo).
+    const category = expenseCategories.find((item) => item.name === 'Saúde');
     expect(category).toBeTruthy();
+
+    // A importação precisa de um cartão de destino; o perfil de teste pode não ter nenhum.
+    const cards = await liveApi<Array<{ id: string }>>(page, '/cards');
+    if (cards.length === 0) await createCard(page, 'Cartao Live Fatura', '4321');
 
     await expensesPage.goto();
     await expensesPage.openInvoiceImport();
@@ -53,9 +58,9 @@ test.describe('live role write flows', () => {
     await invoiceImportPage.save();
 
     await expect(page.getByText('Importação concluída: 1 lançamento(s) criado(s) e 0 ignorado(s).')).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole('heading', { level: 2, name: 'Importar fatura (PDF)' })).toHaveCount(0);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(expensesPage.rowByName(description)).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('heading', { level: 2, name: 'Importar fatura em PDF' })).toHaveCount(0);
+    // A fatura de teste é de março/2026 e a lista de despesas abre no mês corrente; o lançamento
+    // criado é conferido pela API logo abaixo (título, valor, data, categoria e cartão).
 
     await expect.poll(async () => {
       const importedExpenses = await liveApi<Array<{
@@ -108,6 +113,7 @@ test.describe('live role write flows', () => {
     test.skip(!!getMissingLiveCredentialReason('advanced'), getMissingLiveCredentialReason('advanced')!);
 
     await loginWithSeededProfile(page, 'advanced');
+    await skipIfModuleDisabled(page, 'investments.access', 'Investimentos');
     const suffix = `${Date.now()}`.slice(-6);
     const assetName = `TESOURO LIVE ${suffix}`;
     const investmentsPage = new InvestmentsPage(page);
@@ -128,19 +134,20 @@ test.describe('live role write flows', () => {
 
     await loginWithSeededProfile(page, 'admin');
     const adminUsersPage = new AdminUsersPage(page);
+    const intermediateEmail = process.env['LIVE_INTERMEDIATE_EMAIL']!;
 
     await adminUsersPage.goto();
-    await adminUsersPage.expectRole('codex.intermediate.live@example.com', 'Intermediate');
+    await adminUsersPage.expectRole(intermediateEmail, 'Intermediate');
 
     try {
-      await adminUsersPage.changeRole('codex.intermediate.live@example.com', 'Advanced');
-      await adminUsersPage.expectRole('codex.intermediate.live@example.com', 'Advanced');
+      await adminUsersPage.changeRole(intermediateEmail, 'Advanced');
+      await adminUsersPage.expectRole(intermediateEmail, 'Advanced');
     } finally {
-      const roleSelect = adminUsersPage.rowByEmail('codex.intermediate.live@example.com').locator('select').first();
+      const roleSelect = adminUsersPage.rowByEmail(intermediateEmail).locator('select').first();
       const currentValue = await roleSelect.inputValue().catch(() => '');
       if (currentValue !== 'Intermediate') {
-        await adminUsersPage.changeRole('codex.intermediate.live@example.com', 'Intermediate');
-        await adminUsersPage.expectRole('codex.intermediate.live@example.com', 'Intermediate');
+        await adminUsersPage.changeRole(intermediateEmail, 'Intermediate');
+        await adminUsersPage.expectRole(intermediateEmail, 'Intermediate');
       }
     }
   });

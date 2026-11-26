@@ -13,7 +13,7 @@ declare global {
  *
  * ```bash
  * cd quality-tests
- * RUN_LIVE_SERVER_E2E=1 APP_BASE_URL=http://35.174.50.187:4201 \
+ * RUN_LIVE_SERVER_E2E=1 APP_BASE_URL=http://localhost:4300 \
  *   npx playwright test e2e/live-despesas-basic.spec.ts --project=chromium
  * ```
  *

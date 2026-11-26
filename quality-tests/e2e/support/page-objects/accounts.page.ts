@@ -55,7 +55,7 @@ export class AccountsPage {
     await this.page.getByRole('button', { name: 'Nova transferência', exact: true }).click();
     await selectOption(this.page.getByLabel('Conta de origem'), { label: origin });
     await selectOption(this.page.getByLabel('Conta de destino'), { label: destination });
-    await this.page.getByLabel('Valor', { exact: true }).fill(amount);
+    await this.page.getByRole('textbox', { name: /^Valor( |$)/ }).fill(amount);
     await this.page.getByLabel('Descrição (opcional)').fill(description);
     await this.page.getByRole('button', { name: 'Transferir agora' }).click();
   }
