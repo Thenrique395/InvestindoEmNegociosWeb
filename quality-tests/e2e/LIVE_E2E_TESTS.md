@@ -14,38 +14,50 @@ RUN_LIVE_SERVER_E2E=1 npx playwright test e2e/<arquivo>.spec.ts --workers=1
 global de 5 requisições/minuto — vários workers em paralelo aumentam a chance de bater no
 limite e o helper precisa esperar ~65s para tentar de novo.
 
+## Como rodar localmente (sem servidor remoto)
+
+Desde nov/2026 não há VPS. A suíte roda contra uma API local, com o front na **mesma origem**
+(os cookies de sessão são httpOnly e same-site). O roteiro de subir o ambiente está em
+`scripts/homologacao-local/README.md` na raiz do workspace. Três cuidados:
+
+1. **Front sem troca a quente:** `ng serve ... --no-hmr`. Com HMR, um componente editado
+   durante a sessão é trocado a quente e perde a detecção de mudanças (a tela "congela").
+2. **E-mail confirmado:** a API exige double opt-in e não há SMTP local. Enquanto a suíte
+   roda, confirme os cadastros no banco:
+   `while true; do docker exec ien-cor7-pg psql -U teste -d ien -tAc "update users set \"EmailConfirmed\"=true where \"Email\" like 'codex.live.%' and not \"EmailConfirmed\""; sleep 1; done`
+3. **Perfis semeados** (`LIVE_BASIC_*`, `LIVE_INTERMEDIATE_*`, `LIVE_ADVANCED_*`,
+   `LIVE_ADMIN_*`): crie pela API, confirme o e-mail, defina o `Role` no banco e conclua o
+   onboarding (`PUT /onboarding {step:3, completed:true}`). Nome esperado: `Codex <Perfil>`.
+
+```bash
+RUN_LIVE_SERVER_E2E=1 APP_BASE_URL=http://localhost:4300 \
+LIVE_BASIC_EMAIL=... LIVE_BASIC_PASSWORD=... LIVE_INTERMEDIATE_EMAIL=... (e os demais) \
+npx playwright test e2e/live- --workers=1
+```
+
+`LIVE_API_BASE_URL` aponta para outra API (padrão: `APP_BASE_URL` + `/api/v1`).
+`LIVE_BILLING_E2E=1` liga o teste de troca de plano, que depende do Mercado Pago em
+sandbox (BIL-2).
+
+**Módulos desligados:** testes de Investimentos, Empréstimos, Histórico mensal etc. chamam
+`skipIfModuleDisabled` e são pulados enquanto o módulo estiver em `Modules:Disabled` (DEC-1).
+Voltam a rodar sozinhos quando o módulo for religado.
+
 ## Helper compartilhado: `support/live-auth.ts`
 
 A maioria dos testes "live" usa `completeLiveOnboarding(page, workerIndex, retry)`, que:
 
-1. Gera um usuário único com CPF válido (`buildLiveUser` + `buildValidCpf`).
-2. Registra a conta em `/register` e faz login em `/login` (com retry de 65s para o rate
-   limit), via `signUpAndLogin`.
-3. Conclui o onboarding novo de 4 passos:
-   - **Passo 1** – foco inicial ("Vamos definir seu foco inicial") → seleciona "Melhorar
-     vida financeira".
-   - **Passo 2** – preferências ("Escolha suas preferências") → seleciona "Balanceado".
-   - **Passo 3** – dados básicos ("Dados Básicos") → telefone, data de nascimento, cidade,
-     UF, país (CPF só é preenchido se o campo não estiver `readonly`).
-   - **Passo 4** – conta principal e primeiros lançamentos ("Ative sua conta") → cria a
-     conta principal (se ainda não existir), cadastra uma receita inicial ("Salario teste
-     live") e uma despesa inicial ("Mercado teste live"), e conclui o onboarding.
-4. Confirma a chegada no dashboard novo: heading "Seu mês com clareza" e texto "Quanto
-   sobra".
+1. Gera um usuário único com CPF válido (`buildLiveUser` + `buildValidCpf`), no plano
+   Essencial.
+2. Registra a conta em `/register` e faz login em `/login`, via `signUpAndLogin`.
+3. Conclui o onboarding do redesign: foco ("Melhorar vida financeira"), preferências
+   ("Balanceado"), dados básicos (telefone, nascimento, cidade, UF, país) e o passo da conta
+   principal, que já vem criada, com uma receita e uma despesa iniciais pelos diálogos
+   "Registrar uma entrada/saída".
+4. Confirma a chegada no dashboard pela saudação ("Bom dia/Boa tarde/Boa noite, …").
 
-Esse helper retorna o `user` (com `email`, `password`, `fullName`, `cpf`), usado por vários
-testes para gerar nomes/categorias únicos via
-`user.email.match(/(\d+)/)?.[1]?.slice(-6)`.
-
-## `live-auth.spec.ts`
-
-Fluxo básico de autenticação + onboarding + verificação de telas-chave.
-
-| Teste | O que valida |
-| --- | --- |
-| `conclui onboarding real e entra no dashboard autenticado` | Cadastro, login e os 4 passos do onboarding até o dashboard novo. |
-| `cria um cartao real e exibe na listagem` | Após onboarding, cria um cartão em `/cartoes` e confere que aparece na listagem com o número mascarado e o bloco "Como suas compras entram na fatura". |
-| `exibe a conta principal real e respeita a restricao do plano Basic` | Em `/contas`, confere que a "Conta principal" existe, que o botão "Nova conta" não existe no plano Basic, e que o extrato dessa conta começa vazio ("Nenhuma movimentação") — a receita/despesa do onboarding entram como lançamentos, não como transações de conta. |
+Testes que precisam de recursos do plano Controle (categoria própria, importação de fatura)
+usam o perfil semeado com `loginWithSeededProfile(page, 'intermediate')`.
 
 ## `live-core.spec.ts`
 

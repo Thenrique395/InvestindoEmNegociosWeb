@@ -4,15 +4,15 @@ import { MonthlySnapshotsPage } from './support/page-objects/monthly-snapshots.p
 import { SecurityPage } from './support/page-objects/security.page';
 import { SubscriptionsPage } from './support/page-objects/subscriptions.page';
 import { completeLiveOnboarding } from './support/live-auth';
-import { liveApi, liveEndpointAvailable } from './support/live-api';
+import { LIVE_API_BASE_URL, liveApi, liveEndpointAvailable, skipIfModuleDisabled } from './support/live-api';
 
 test.describe('live finance modules', () => {
   test.skip(!process.env['RUN_LIVE_SERVER_E2E'], 'Live server E2E roda apenas sob demanda.');
 
   test('cria um empréstimo real e persiste o contrato', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    test.skip(!(await liveEndpointAvailable('/loans')), 'Servidor remoto ainda não publicou o módulo de empréstimos.');
     const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
+    await skipIfModuleDisabled(page, 'loans.access', 'Empréstimos');
     const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
     const title = `Emprestimo Live ${suffix}`;
     const loansPage = new LoansPage(page);
@@ -31,8 +31,8 @@ test.describe('live finance modules', () => {
 
   test('gera um snapshot real do mês e exibe na listagem', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    test.skip(!(await liveEndpointAvailable('/monthlysnapshots')), 'Servidor remoto ainda não publicou o módulo de snapshots.');
     await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
+    await skipIfModuleDisabled(page, 'monthly-snapshots.access', 'Histórico mensal');
     const snapshotsPage = new MonthlySnapshotsPage(page);
     const now = new Date();
     const label = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
@@ -49,6 +49,9 @@ test.describe('live finance modules', () => {
 
   test('troca o plano real para Intermediate anual e depois cancela a renovação', async ({ page }, testInfo) => {
     test.setTimeout(120000);
+    // Trocar de plano passa pelo checkout do gateway. Fica fora até o Mercado Pago estar configurado
+    // em sandbox (BIL-2); a regra de planos é coberta pelos testes de unidade e pelo catálogo.
+    test.skip(!process.env['LIVE_BILLING_E2E'], 'Cobrança adiada até configurar o Mercado Pago (BIL-2).');
     test.skip(!(await liveEndpointAvailable('/subscriptions')), 'Servidor remoto ainda não publicou o módulo de assinaturas.');
     await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
     const subscriptionsPage = new SubscriptionsPage(page);
@@ -72,9 +75,8 @@ test.describe('live finance modules', () => {
     }, { timeout: 20000 }).toBe('Cancelled|false|Basic');
   });
 
-  test('revoga sessões reais e atualiza o resumo de segurança', async ({ page }, testInfo) => {
+  test('revoga todas as sessões e exige novo login', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    test.skip(!(await liveEndpointAvailable('/preferences/security-summary')), 'Servidor remoto ainda não publicou o resumo de segurança.');
     await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
     const securityPage = new SecurityPage(page);
 
@@ -83,11 +85,9 @@ test.describe('live finance modules', () => {
     await securityPage.expectActiveSessionsCount('1');
     await securityPage.revokeSessions();
 
-    await expect.poll(async () => {
-      const summary = await liveApi<{ activeSessions: number }>(page, '/preferences/security-summary');
-      return summary.activeSessions;
-    }, { timeout: 15000 }).toBe(0);
-
-    await securityPage.expectActiveSessionsCount('0');
+    // "Revogar sessões ativas" encerra também a sessão atual: o token antigo deixa de valer.
+    await expect.poll(async () => (await page.request.fetch(`${LIVE_API_BASE_URL}/preferences/security-summary`)).status(), { timeout: 15000 }).toBe(401);
+    await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/login$/i, { timeout: 30000 });
   });
 });

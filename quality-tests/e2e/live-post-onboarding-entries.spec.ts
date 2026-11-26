@@ -27,13 +27,13 @@ test.describe('live post-onboarding entries flow', () => {
     await expensesPage.openCreateModal();
     await expensesPage.createExpense(firstExpenseName, DEFAULT_EXPENSE_CATEGORY, '9990', dueDate);
     await expensesPage.reloadAndExpectRow(firstExpenseName);
-    await expensesPage.expectStatus(firstExpenseName, 'Pendente');
+    await expensesPage.expectStatus(firstExpenseName, 'Em aberto');
 
     await page.waitForTimeout(REFRESH_THROTTLE_MS);
     await expensesPage.openCreateModal();
     await expensesPage.createExpense(secondExpenseName, DEFAULT_EXPENSE_CATEGORY, '15000', dueDate);
     await expensesPage.reloadAndExpectRow(secondExpenseName);
-    await expensesPage.expectStatus(secondExpenseName, 'Pendente');
+    await expensesPage.expectStatus(secondExpenseName, 'Em aberto');
   });
 
   test('cria conta, conclui onboarding e cadastra despesa e receita adicionais depois', async ({ page }, testInfo) => {
@@ -52,13 +52,13 @@ test.describe('live post-onboarding entries flow', () => {
     await expensesPage.openCreateModal();
     await expensesPage.createExpense(expenseName, DEFAULT_EXPENSE_CATEGORY, '4990', entryDate);
     await expensesPage.reloadAndExpectRow(expenseName);
-    await expensesPage.expectStatus(expenseName, 'Pendente');
+    await expensesPage.expectStatus(expenseName, 'Em aberto');
 
     await incomesPage.goto();
     await page.waitForTimeout(REFRESH_THROTTLE_MS);
     await incomesPage.openCreateModal();
     await incomesPage.createIncome(incomeName, DEFAULT_INCOME_CATEGORY, '80000', false, entryDate);
     await incomesPage.reloadAndExpectRow(incomeName);
-    await incomesPage.expectStatus(incomeName, 'Pendente');
+    await incomesPage.expectStatus(incomeName, 'Em aberto');
   });
 });

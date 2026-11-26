@@ -221,14 +221,13 @@ test.describe('live — Despesas com perfil Basic', () => {
       // Os 4 últimos dígitos entram num índice único (UserId, BrandId, Last4):
       // repetir o número faz o cadastro falhar mesmo com apelido diferente.
       // A bandeira vem da API e já entra selecionada; salvar antes disso derruba
-      // a validação do formulário inteiro.
+      // a validação do formulário inteiro. O cadastro não pede mais o número completo.
       await expect(modal.getByRole('combobox', { name: 'Bandeira do cartão' })).toContainText(/\S/, { timeout: 20000 });
 
-      await modal.getByPlaceholder('0000 0000 0000 0000').fill(`42424242424${MARCA.slice(-5)}`);
-      await modal.getByPlaceholder('Ex.: JOAO P SANTOS').fill('QA BASIC');
-      await modal.getByPlaceholder('Ex.: Nubank pessoal').fill(`${MARCA} Cartao`);
+      await modal.getByRole('textbox', { name: 'Nome do cartão' }).fill(`${MARCA} Cartao`);
       await modal.getByRole('combobox', { name: 'Banco' }).fill('Banco QA');
-      await modal.getByPlaceholder('R$ 0,00').fill('5000,00');
+      await modal.getByRole('textbox', { name: 'Últimos 4 dígitos' }).fill(MARCA.slice(-4));
+      await modal.getByRole('textbox', { name: 'Limite de crédito' }).fill('5000,00');
 
       const resposta = page.waitForResponse(
         (res) => res.request().method() === 'POST' && res.url().includes('/cards'),

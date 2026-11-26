@@ -26,11 +26,11 @@ test.describe('live profile flow', () => {
 
   test('abre o perfil real e carrega os dados do usuario', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
+    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
     const profilePage = new ProfilePage(page);
 
     await profilePage.goto();
-    await profilePage.expectDefaultProfileData();
+    await profilePage.expectDefaultProfileData(user.fullName);
   });
 
   test('abre a pagina real de seguranca', async ({ page }, testInfo) => {
@@ -76,7 +76,7 @@ test.describe('live profile flow', () => {
     await userMenu.logout();
 
     await expect(page).toHaveURL(/\/$/i, { timeout: 30000 });
-    await expect(page.getByRole('heading', { level: 1, name: /organizar despesas pessoais/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Saia da planilha/i })).toBeVisible();
 
     await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/login$/i, { timeout: 30000 });
@@ -92,6 +92,6 @@ test.describe('live profile flow', () => {
     await dataPage.deleteAccount(user.password);
 
     await expect(page).toHaveURL(/\/$/i, { timeout: 30000 });
-    await expect(page.getByRole('heading', { level: 1, name: /organizar despesas pessoais/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Saia da planilha/i })).toBeVisible();
   });
 });

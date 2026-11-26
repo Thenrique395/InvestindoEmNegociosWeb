@@ -20,7 +20,7 @@ export class UserMenuComponent {
   }
 
   async logout() {
-    await this.open();
-    await this.page.getByRole('button', { name: 'Sair' }).click();
+    await this.page.getByRole('button', { name: 'Abrir menu do usuário' }).click();
+    await this.page.getByRole('menuitem', { name: 'Sair da conta' }).click();
   }
 }

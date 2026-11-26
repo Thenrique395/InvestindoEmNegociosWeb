@@ -26,11 +26,11 @@ test.describe('live post-onboarding management flow', () => {
     await expensesPage.openCreateModal();
     await expensesPage.createExpense(expenseName, DEFAULT_EXPENSE_CATEGORY, '5990', dueDate);
     await expensesPage.reloadAndExpectRow(expenseName);
-    await expensesPage.expectStatus(expenseName, 'Pendente');
+    await expensesPage.expectStatus(expenseName, 'Em aberto');
 
     await expensesPage.markAsPaid(expenseName);
     await expensesPage.reloadAndExpectRow(expenseName);
-    await expensesPage.expectStatus(expenseName, 'Pago');
+    await expensesPage.expectStatus(expenseName, 'Paga');
   });
 
   test('cadastra despesa adicional depois do onboarding e edita o valor', async ({ page }, testInfo) => {

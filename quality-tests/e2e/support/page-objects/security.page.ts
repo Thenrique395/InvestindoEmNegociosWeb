@@ -5,20 +5,23 @@ export class SecurityPage {
 
   async goto() {
     await this.page.goto('/seguranca', { waitUntil: 'domcontentloaded' });
-    await expect(this.page.getByRole('heading', { level: 2, name: 'Sessões e login' })).toBeVisible();
+    await expect(this.page.getByRole('heading', { level: 1, name: 'Sessões e login' })).toBeVisible();
   }
 
   async expectSummaryLoaded() {
-    await expect(this.page.getByText('Sessões ativas')).toBeVisible();
-    await expect(this.page.getByText('Tentativas inválidas')).toBeVisible();
+    await expect(this.page.getByText('Sessões ativas', { exact: true })).toBeVisible();
+    await expect(this.page.getByText('Tentativas inválidas', { exact: true })).toBeVisible();
     await expect(this.page.getByRole('button', { name: 'Revogar sessões ativas' })).toBeVisible();
   }
 
   async revokeSessions() {
     await this.page.getByRole('button', { name: 'Revogar sessões ativas' }).click();
+    // A revogação pede confirmação antes de encerrar as sessões.
+    await this.page.getByRole('dialog').last().getByRole('button', { name: 'Revogar sessões', exact: true }).click();
   }
 
   async expectActiveSessionsCount(value: string) {
-    await expect(this.page.locator('.privacy-pill').filter({ hasText: 'Sessões ativas' }).locator('strong')).toHaveText(value);
+    const card = this.page.locator('article').filter({ has: this.page.getByText('Sessões ativas', { exact: true }) }).first();
+    await expect(card.getByText(value, { exact: true })).toBeVisible({ timeout: 15000 });
   }
 }
