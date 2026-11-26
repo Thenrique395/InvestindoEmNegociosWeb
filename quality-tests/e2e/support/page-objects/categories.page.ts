@@ -33,16 +33,17 @@ export class CategoriesPage {
   }
 
   categoryCard(name: string) {
-    return this.page.locator('div').filter({ hasText: name }).filter({ hasText: 'Categoria personalizada' }).first();
+    return this.page.locator('div').filter({ hasText: name }).filter({ hasText: 'Minha categoria' }).first();
   }
 
   async removeCategory(name: string) {
     const deleteResponse = this.page.waitForResponse((response) =>
       response.request().method() === 'DELETE' && response.url().includes('/categories/')
     );
-    await this.categoryCard(name).getByRole('button', { name: 'Excluir' }).click();
-    await expect(this.page.getByRole('heading', { level: 2, name: 'Remover categoria' })).toBeVisible();
-    await this.page.getByRole('button', { name: 'Remover' }).click();
+    await this.page.getByRole('button', { name: `Excluir categoria ${name}`, exact: true }).click();
+    const dialog = this.page.getByRole('dialog').last();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: /^(Remover|Excluir)/ }).last().click();
     await expect.poll(async () => (await deleteResponse).ok()).toBeTruthy();
   }
 

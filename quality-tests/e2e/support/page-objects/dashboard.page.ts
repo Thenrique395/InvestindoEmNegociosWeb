@@ -12,6 +12,19 @@ export class DashboardPage {
     await expect(this.page.getByRole('heading', { level: 1, name: /(Bom dia|Boa tarde|Boa noite)(,|$)/i })).toBeVisible();
   }
 
+  /** Plano Essencial: os quatro cards do período (sem saldo disponível real nem patrimônio). */
+  async expectBasicSummaryVisible() {
+    for (const card of ['Saldo do período', 'Receitas', 'Despesas', 'Dá para gastar']) {
+      await expect(this.page.getByRole('heading', { level: 3, name: card, exact: true })).toBeVisible();
+    }
+  }
+
+  async switchPeriod(periodo: 'Mês' | 'Trimestre' | 'Ano') {
+    const grupo = this.page.getByRole('group', { name: 'Período da visão geral financeira' });
+    await grupo.getByRole('button', { name: periodo, exact: true }).click();
+    await expect(grupo.getByRole('button', { name: periodo, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  }
+
   async expectRealBalanceVisible() {
     await expect(this.page.getByText('Saldo disponível').first()).toBeVisible();
   }

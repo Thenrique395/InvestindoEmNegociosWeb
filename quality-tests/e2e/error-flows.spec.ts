@@ -20,7 +20,7 @@ test.describe('authenticated error flows', () => {
     await page.getByRole('button', { name: 'Nova transferência', exact: true }).click();
     await selectOption(page.getByLabel('Conta de origem'), { label: 'Conta principal' });
     await selectOption(page.getByLabel('Conta de destino'), { label: 'Reserva' });
-    await page.getByRole('textbox', { name: /^Valor( |$)/ }).fill('99999');
+    await page.getByLabel('Valor', { exact: true }).fill('99999');
     await page.getByRole('button', { name: 'Transferir agora' }).click();
 
     await expect(page.getByText('Falha ao transferir entre contas.')).toBeVisible();

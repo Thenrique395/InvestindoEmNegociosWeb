@@ -24,18 +24,16 @@ test.describe('live core flow', () => {
     await cardsPage.reloadAndExpectCardVisible(`Cartao Live ${last4}`, last4);
   });
 
-  test('abre o dashboard real e alterna os paineis de periodo e risco', async ({ page }, testInfo) => {
+  test('abre o dashboard real e alterna o período', async ({ page }, testInfo) => {
     test.setTimeout(120000);
     await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
     const dashboardPage = new DashboardPage(page);
 
     await dashboardPage.goto();
-    await dashboardPage.expectRealBalanceVisible();
-    await dashboardPage.expectNetWorthVisible();
-    await dashboardPage.openRiskDetails();
-    await dashboardPage.closeRiskDetails();
-    await dashboardPage.switchToQuarterly();
-    await dashboardPage.switchToYearly();
+    await dashboardPage.expectBasicSummaryVisible();
+    await dashboardPage.switchPeriod('Trimestre');
+    await dashboardPage.switchPeriod('Ano');
+    await dashboardPage.switchPeriod('Mês');
   });
 
   test('cria uma meta real e registra na listagem', async ({ page }, testInfo) => {
@@ -57,11 +55,7 @@ test.describe('live core flow', () => {
 
     await accountsPage.goto();
     await accountsPage.expectMainAccountVisible();
-    await accountsPage.tryCreateBasicRestrictedAccount('Reserva bloqueada live', '300');
-    await accountsPage.expectBasicRestrictionMessage();
-    await accountsPage.expectMainAccountVisible();
-    await accountsPage.expectAccountNotVisible('Reserva bloqueada live');
-    await accountsPage.openMainAccountStatement();
-    await accountsPage.expectStatementImportEngineVisible();
+    await accountsPage.expectCannotCreateAccount();
+    await accountsPage.expectStatementVisible();
   });
 });

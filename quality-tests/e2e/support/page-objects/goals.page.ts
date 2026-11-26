@@ -5,20 +5,18 @@ export class GoalsPage {
 
   async goto() {
     await this.page.goto('/metas', { waitUntil: 'domcontentloaded' });
-    await expect(this.page.getByRole('heading', { level: 2, name: 'Metas anuais' })).toBeVisible();
+    await expect(this.page.getByRole('heading', { level: 1, name: 'Metas' })).toBeVisible();
   }
 
   async createGoal(name: string) {
     const createResponse = this.page.waitForResponse((response) =>
       response.request().method() === 'POST' && response.url().includes('/goals')
     );
-    await this.page.getByRole('button', { name: 'Adicionar meta' }).click();
-    await this.page.getByLabel('Nome da meta').fill(name);
-    await this.page.getByLabel('Valor da meta (R$)').fill('120000');
-    await this.page.getByLabel('Aporte mensal previsto (R$)').fill('10000');
-    await this.page.getByLabel('Data de vencimento (DD/MM/AAAA)').fill('31122026');
-    await this.page.getByRole('textbox', { name: 'Ano' }).fill('2026');
-    await this.page.getByRole('button', { name: 'Salvar meta' }).click();
+    await this.page.getByRole('button', { name: 'Nova meta' }).click();
+    const dialog = this.page.getByRole('dialog', { name: 'Nova meta' });
+    await dialog.getByRole('textbox', { name: 'Nome', exact: true }).fill(name);
+    await dialog.getByRole('spinbutton', { name: /^Limite|^Valor/ }).fill('1200');
+    await dialog.getByRole('button', { name: 'Criar meta' }).click();
     await expect.poll(async () => (await createResponse).ok()).toBeTruthy();
   }
 

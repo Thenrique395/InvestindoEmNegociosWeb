@@ -1,5 +1,6 @@
-import { selectOption, expectOption } from '../select-option';
+import { selectOption } from '../select-option';
 import { expect, type Locator, type Page } from '@playwright/test';
+import { confirmarExclusao, escolherCategoria, expectCategoriaNaLista, hojeDDMMAAAA, normalizarData } from './_lancamentos';
 
 export class ExpensesPage {
   constructor(private readonly page: Page) {}
@@ -14,32 +15,37 @@ export class ExpensesPage {
 
   async openCreateModal() {
     await this.page.getByRole('button', { name: 'Adicionar despesa' }).first().click();
-    await expect(this.page.getByRole('heading', { level: 2, name: 'Registrar uma saída' })).toBeVisible();
+    await expect(this.createForm()).toBeVisible();
   }
 
   createForm(): Locator {
-    return this.page.locator('form').filter({ has: this.page.getByLabel('Descrição', { exact: true }) }).first();
+    return this.page.getByRole('dialog', { name: 'Registrar uma saída' });
   }
 
   editForm(): Locator {
-    return this.createForm();
+    return this.page.getByRole('dialog', { name: 'Atualize este lançamento' });
   }
 
+  private categoria(form: Locator): Locator {
+    return form.getByRole('combobox', { name: 'Categoria da despesa' });
+  }
+
+  /** Sem nenhuma categoria ativa (só acontece com dados simulados: todo usuário real recebe as do sistema). */
   async expectNoActiveCategories() {
     await expect(this.page.getByText('Crie uma categoria antes de continuar.')).toBeVisible();
-    await expect(this.page.getByRole('button', { name: 'Salvar despesa' })).toBeDisabled();
+    await expect(this.createForm().getByRole('button', { name: 'Salvar despesa' })).toBeDisabled();
   }
 
   async expectCategoryOptionVisible(name: string) {
-    await expectOption(this.createForm().getByRole('combobox', { name: 'Categoria da despesa', exact: true }), name);
+    await expectCategoriaNaLista(this.page, this.categoria(this.createForm()), name);
   }
 
-  async createExpense(name: string, categoryName: string, amount: string, dueDateDDMMYYYY = '09032026') {
+  async createExpense(name: string, categoryName: string, amount: string, dueDateDDMMYYYY = hojeDDMMAAAA()) {
     const form = this.createForm();
-    await form.getByLabel('Descrição', { exact: true }).fill(name);
-    await selectOption(form.getByRole('combobox', { name: 'Categoria da despesa', exact: true }), { label: categoryName });
+    await form.getByRole('textbox', { name: 'Descrição' }).fill(name);
     await form.getByRole('textbox', { name: /^Valor( |$)/ }).fill(amount);
-    await form.getByRole('textbox', { name: 'Vencimento', exact: true }).fill(dueDateDDMMYYYY);
+    await form.getByRole('textbox', { name: 'Vencimento', exact: true }).fill(normalizarData(dueDateDDMMYYYY));
+    await escolherCategoria(this.page, this.categoria(form), categoryName);
     const response = this.page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/plans'));
     await form.getByRole('button', { name: 'Salvar despesa' }).click();
     await expect.poll(async () => (await response).ok()).toBeTruthy();
@@ -49,17 +55,24 @@ export class ExpensesPage {
     return this.page.locator('tr').filter({ hasText: name }).first();
   }
 
+  /** A lista é paginada: filtra pelo nome para o lançamento não cair numa página seguinte. */
+  async search(name: string) {
+    await this.page.getByRole('textbox', { name: 'Buscar' }).fill(name);
+  }
+
   async reloadAndExpectRow(name: string) {
+    await this.search(name);
     await expect(this.rowByName(name)).toBeVisible({ timeout: 20000 });
     await this.page.reload({ waitUntil: 'domcontentloaded' });
+    await this.search(name);
     await expect(this.rowByName(name)).toBeVisible({ timeout: 20000 });
   }
 
   async markAsPaid(name: string) {
     const row = this.rowByName(name);
-    await row.getByLabel('Selecionar despesa').check();
+    await row.getByRole('checkbox', { name: 'Selecionar item' }).check();
     await this.page.getByRole('button', { name: 'Marcar como pago' }).click();
-    await expect(row.getByText('Pago')).toBeVisible({ timeout: 20000 });
+    await expect(row.getByText(/Pag[ao]/)).toBeVisible({ timeout: 20000 });
   }
 
   async expectStatus(name: string, status: string) {
@@ -68,12 +81,12 @@ export class ExpensesPage {
 
   async openEdit(name: string) {
     await this.rowByName(name).getByRole('button', { name: 'Editar' }).click();
-    await expect(this.page.getByRole('heading', { level: 3, name: 'Atualize este lançamento' })).toBeVisible();
+    await expect(this.editForm()).toBeVisible();
   }
 
   async saveExpenseEdit(name: string, amount: string) {
     const form = this.editForm();
-    await form.getByLabel('Descrição', { exact: true }).fill(name);
+    await form.getByRole('textbox', { name: 'Descrição' }).fill(name);
     await form.getByRole('textbox', { name: /^Valor( |$)/ }).fill(amount);
     const response = this.page.waitForResponse((res) => res.request().method() === 'PUT' && res.url().includes('/plans/'));
     await form.getByRole('button', { name: 'Salvar alterações' }).click();
@@ -81,27 +94,28 @@ export class ExpensesPage {
   }
 
   async deleteExpense(name: string) {
-    // Para uma despesa avulsa simples (sem parcelas/recorrência), openRemocao() em
-    // despesas.component.ts não exibe o modal `confirmRemocao` — remove direto via
-    // removerDespesa() -> removeExpenseInstallment().
-    const response = this.page.waitForResponse((res) => res.request().method() === 'DELETE' && res.url().includes('/installments/'));
+    const response = this.page.waitForResponse((res) => res.request().method() === 'DELETE');
     await this.rowByName(name).getByRole('button', { name: 'Excluir' }).click();
+    await confirmarExclusao(this.page);
     await expect.poll(async () => (await response).ok()).toBeTruthy();
   }
 
   async openHistory(name: string) {
     await this.rowByName(name).getByRole('button', { name: 'Histórico' }).click();
-    await expect(this.page.getByRole('heading', { level: 3, name })).toBeVisible({ timeout: 20000 });
+    await expect(this.page.getByRole('heading', { name })).toBeVisible({ timeout: 20000 });
   }
 
-  async tryReversePaymentExpectRejection() {
+  async reversePayment() {
     const response = this.page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/reversals'));
-    await this.page.getByRole('button', { name: 'Estornar pagamento' }).click();
-    await expect.poll(async () => (await response).ok()).toBeFalsy();
+    await this.page.getByRole('button', { name: 'Estornar' }).first().click();
+    // Pode pedir confirmação antes de estornar.
+    const confirmar = this.page.getByRole('dialog').last().getByRole('button', { name: /^(Estornar|Confirmar)/ });
+    if (await confirmar.waitFor({ state: 'visible', timeout: 1500 }).then(() => true, () => false)) await confirmar.click();
+    await expect.poll(async () => (await response).ok()).toBeTruthy();
   }
 
   async closeHistoryModal() {
-    await this.page.getByRole('button', { name: '✕' }).click();
+    await this.page.getByRole('button', { name: 'Fechar histórico' }).click();
   }
 
   async expectInvoiceImportAvailable() {

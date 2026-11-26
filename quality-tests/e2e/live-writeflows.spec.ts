@@ -1,17 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { CardsPage } from './support/page-objects/cards.page';
 import { CategoriesPage } from './support/page-objects/categories.page';
-import { completeLiveOnboarding } from './support/live-auth';
+import { getMissingLiveCredentialReason, loginWithSeededProfile } from './support/live-auth';
 import { ExpensesPage } from './support/page-objects/expenses.page';
 import { IncomesPage } from './support/page-objects/incomes.page';
 
+// Criar categoria própria é do plano Controle (no Essencial a API responde 403): roda com o perfil semeado.
 test.describe('live write flow', () => {
   test.skip(!process.env['RUN_LIVE_SERVER_E2E'], 'Live server E2E roda apenas sob demanda.');
 
   test('cria categoria de despesa real, lanca despesa e marca como pago', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
-    const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
+    test.skip(!!getMissingLiveCredentialReason('intermediate'), getMissingLiveCredentialReason('intermediate')!);
+    await loginWithSeededProfile(page, 'intermediate');
+    const suffix = `${Date.now()}${testInfo.workerIndex}`.slice(-6);
     const categoryName = `Despesa Live ${suffix}`;
     const expenseName = `Mercado Real ${suffix}`;
     const categoriesPage = new CategoriesPage(page);
@@ -23,16 +25,17 @@ test.describe('live write flow', () => {
     await expensesPage.openCreateModal();
     await expensesPage.createExpense(expenseName, categoryName, '12550');
     await expensesPage.reloadAndExpectRow(expenseName);
-    await expensesPage.expectStatus(expenseName, 'Pendente');
+    await expensesPage.expectStatus(expenseName, 'Em aberto');
     await expensesPage.markAsPaid(expenseName);
     await expensesPage.reloadAndExpectRow(expenseName);
-    await expensesPage.expectStatus(expenseName, 'Pago');
+    await expensesPage.expectStatus(expenseName, 'Paga');
   });
 
   test('cria categoria de receita real, lanca receita e marca como recebida', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
-    const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
+    test.skip(!!getMissingLiveCredentialReason('intermediate'), getMissingLiveCredentialReason('intermediate')!);
+    await loginWithSeededProfile(page, 'intermediate');
+    const suffix = `${Date.now()}${testInfo.workerIndex}`.slice(-6);
     const categoryName = `Receita Live ${suffix}`;
     const incomeName = `Freela Real ${suffix}`;
     const categoriesPage = new CategoriesPage(page);
@@ -44,16 +47,17 @@ test.describe('live write flow', () => {
     await incomesPage.openCreateModal();
     await incomesPage.createIncome(incomeName, categoryName, '240000');
     await incomesPage.reloadAndExpectRow(incomeName);
-    await incomesPage.expectStatus(incomeName, 'Pendente');
+    await incomesPage.expectStatus(incomeName, 'Em aberto');
     await incomesPage.markAsReceived(incomeName);
     await incomesPage.reloadAndExpectRow(incomeName);
-    await incomesPage.expectStatus(incomeName, 'Recebido');
+    await incomesPage.expectStatus(incomeName, 'Recebida');
   });
 
   test('cria categoria e remove a categoria personalizada real', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
-    const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
+    test.skip(!!getMissingLiveCredentialReason('intermediate'), getMissingLiveCredentialReason('intermediate')!);
+    await loginWithSeededProfile(page, 'intermediate');
+    const suffix = `${Date.now()}${testInfo.workerIndex}`.slice(-6);
     const categoryName = `Excluir Live ${suffix}`;
     const categoriesPage = new CategoriesPage(page);
 
@@ -65,8 +69,9 @@ test.describe('live write flow', () => {
 
   test('cria receita recorrente real e filtra por tipo recorrente', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
-    const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
+    test.skip(!!getMissingLiveCredentialReason('intermediate'), getMissingLiveCredentialReason('intermediate')!);
+    await loginWithSeededProfile(page, 'intermediate');
+    const suffix = `${Date.now()}${testInfo.workerIndex}`.slice(-6);
     const categoryName = `Recorrente Live ${suffix}`;
     const incomeName = `Mensalidade Real ${suffix}`;
     const categoriesPage = new CategoriesPage(page);
@@ -86,8 +91,9 @@ test.describe('live write flow', () => {
 
   test('edita despesa real em aberto e reflete novo valor', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
-    const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
+    test.skip(!!getMissingLiveCredentialReason('intermediate'), getMissingLiveCredentialReason('intermediate')!);
+    await loginWithSeededProfile(page, 'intermediate');
+    const suffix = `${Date.now()}${testInfo.workerIndex}`.slice(-6);
     const categoryName = `Editar Desp ${suffix}`;
     const expenseName = `Conta Luz ${suffix}`;
     const updatedName = `Conta Luz Ajustada ${suffix}`;
@@ -108,8 +114,9 @@ test.describe('live write flow', () => {
 
   test('edita e exclui receita recorrente real', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
-    const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
+    test.skip(!!getMissingLiveCredentialReason('intermediate'), getMissingLiveCredentialReason('intermediate')!);
+    await loginWithSeededProfile(page, 'intermediate');
+    const suffix = `${Date.now()}${testInfo.workerIndex}`.slice(-6);
     const categoryName = `Gerir Rec ${suffix}`;
     const incomeName = `Assinatura SaaS ${suffix}`;
     const updatedName = `Assinatura SaaS Ajustada ${suffix}`;
@@ -132,10 +139,11 @@ test.describe('live write flow', () => {
     await expect(incomesPage.rowByName(updatedName)).toHaveCount(0);
   });
 
-  test('tenta estornar pagamento real e preserva a despesa como paga quando o servidor rejeita', async ({ page }, testInfo) => {
+  test('estorna pagamento real e a despesa volta para em aberto', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
-    const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
+    test.skip(!!getMissingLiveCredentialReason('intermediate'), getMissingLiveCredentialReason('intermediate')!);
+    await loginWithSeededProfile(page, 'intermediate');
+    const suffix = `${Date.now()}${testInfo.workerIndex}`.slice(-6);
     const categoryName = `Historico Desp ${suffix}`;
     const expenseName = `Energia Casa ${suffix}`;
     const categoriesPage = new CategoriesPage(page);
@@ -149,16 +157,18 @@ test.describe('live write flow', () => {
     await expensesPage.reloadAndExpectRow(expenseName);
     await expensesPage.markAsPaid(expenseName);
     await expensesPage.openHistory(expenseName);
-    await expensesPage.tryReversePaymentExpectRejection();
+    // O estorno é aceito e devolve a despesa para "Em aberto" (antes a API recusava).
+    await expensesPage.reversePayment();
     await expensesPage.closeHistoryModal();
     await expensesPage.reloadAndExpectRow(expenseName);
-    await expensesPage.expectStatus(expenseName, 'Pago');
+    await expensesPage.expectStatus(expenseName, 'Em aberto');
   });
 
   test('exclui receita real avulsa pela confirmacao simples', async ({ page }, testInfo) => {
     test.setTimeout(120000);
-    const user = await completeLiveOnboarding(page, testInfo.workerIndex, testInfo.retry);
-    const suffix = user.email.match(/(\d+)/)?.[1]?.slice(-6) || 'live';
+    test.skip(!!getMissingLiveCredentialReason('intermediate'), getMissingLiveCredentialReason('intermediate')!);
+    await loginWithSeededProfile(page, 'intermediate');
+    const suffix = `${Date.now()}${testInfo.workerIndex}`.slice(-6);
     const categoryName = `Excluir Rec ${suffix}`;
     const incomeName = `Bônus Avulso ${suffix}`;
     const categoriesPage = new CategoriesPage(page);
