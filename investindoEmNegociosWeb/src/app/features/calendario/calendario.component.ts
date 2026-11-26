@@ -28,6 +28,7 @@ import { MetaFormModalComponent } from '../shared/meta-form-modal/meta-form-moda
 import { AppCurrencyPipe } from '../../shared/app-currency.pipe';
 import { FinancialPrivacyService } from '../../core/financial-privacy.service';
 import { formatCurrencyValue } from '../../core/utils/locale-utils';
+import { APP_FEATURE_KEYS } from '../../core/features';
 import {
   buildCalendarEvents,
   buildPeriodSummary,
@@ -211,7 +212,10 @@ export class CalendarioComponent implements OnInit {
     });
 
     // Financiamentos e metas têm datas reais; toleramos falha (ex.: sem acesso).
-    this.loansService.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    // Módulo de empréstimos desligado ou sem acesso: nem chama a API (evita 403).
+    if (!this.permissions.can(APP_FEATURE_KEYS.loansAccess)) {
+      this.loans = [];
+    } else this.loansService.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (items) => {
         this.loans = items || [];
         this.rebuild();

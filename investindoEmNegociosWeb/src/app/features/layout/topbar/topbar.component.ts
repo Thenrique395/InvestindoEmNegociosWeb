@@ -4,6 +4,7 @@ import { NotificationItem } from '../../../core/notifications.service';
 import { hasAtLeastRole, UserRole } from '../../../core/roles';
 import { GlobalSearchComponent } from './global-search/global-search.component';
 import { NotificationBellComponent } from './notification-bell/notification-bell.component';
+import { APP_FEATURE_KEYS, hasFeatureForRole } from '../../../core/features';
 import { UserMenuComponent } from './user-menu/user-menu.component';
 
 export type TopbarRouteReload = {
@@ -52,7 +53,7 @@ export class TopbarComponent {
   readonly routeReload = output<TopbarRouteReload>();
   readonly logoutRequested = output<void>();
 
-  readonly canUseAssistant = computed(() => hasAtLeastRole(this.currentRole(), 'Intermediate'));
+  readonly canUseAssistant = computed(() => hasFeatureForRole(this.currentRole(), APP_FEATURE_KEYS.financialAssistantAccess));
 
   reloadIfSame(path: string, event?: Event): void {
     this.routeReload.emit({ path, event });

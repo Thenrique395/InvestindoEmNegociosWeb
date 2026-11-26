@@ -154,26 +154,30 @@ export const routes: Routes = [
   {
     path: 'emprestimos',
     canActivate: [authGuard, roleGuard],
-    data: { minRole: 'Intermediate', preload: false },
+    // Feature, não plano: segue overrides do admin e módulos desligados (DEC-1).
+    data: { feature: APP_FEATURE_KEYS.loansAccess, preload: false },
     loadComponent: () => import('./features/loans/loans.component').then((m) => m.LoansComponent),
   },
   {
     path: 'emprestimos/:id',
     canActivate: [authGuard, roleGuard],
-    data: { minRole: 'Intermediate', preload: false },
+    // Feature, não plano: segue overrides do admin e módulos desligados (DEC-1).
+    data: { feature: APP_FEATURE_KEYS.loansAccess, preload: false },
     loadComponent: () => import('./features/loans/loan-detail/loan-detail.component').then((m) => m.LoanDetailComponent),
   },
   {
     path: 'snapshots',
     canActivate: [authGuard, roleGuard],
-    data: { minRole: 'Intermediate', preload: false },
+    // Feature, não plano: segue overrides do admin e módulos desligados (DEC-1).
+    data: { feature: APP_FEATURE_KEYS.monthlySnapshotsAccess, preload: false },
     loadComponent: () =>
       import('./features/monthly-snapshots/monthly-snapshots.component').then((m) => m.MonthlySnapshotsComponent),
   },
   {
     path: 'assistente',
     canActivate: [authGuard, roleGuard],
-    data: { minRole: 'Intermediate', preload: false },
+    // Feature, não plano: segue overrides do admin e módulos desligados (DEC-1).
+    data: { feature: APP_FEATURE_KEYS.financialAssistantAccess, preload: false },
     loadComponent: () => import('./features/assistant/assistant.component').then((m) => m.AssistantComponent),
   },
   {
@@ -220,13 +224,6 @@ export const routes: Routes = [
     data: { minRole: 'Basic', preload: false },
     loadComponent: () =>
       import('./features/user-security/user-security.component').then((m) => m.UserSecurityComponent),
-  },
-  {
-    path: 'espacos',
-    canActivate: [authGuard, roleGuard],
-    data: { minRole: 'Basic', preload: false },
-    loadComponent: () =>
-      import('./features/espacos/espacos.component').then((m) => m.EspacosComponent),
   },
   {
     path: 'dados',

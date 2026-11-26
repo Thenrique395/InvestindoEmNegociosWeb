@@ -38,6 +38,8 @@ describe('FinancialAssistantService', () => {
     expect(service.conversation).toEqual([]);
     auth.clearSession();
     httpMock.expectOne(`${API_BASE_URL}/auth/logout`).flush(null);
+    // Cada sessão aplicada busca as features efetivas (COR-4).
+    httpMock.match(`${API_BASE_URL}/me/features`).forEach((req) => req.flush({ role: 'Basic', features: [] }));
   });
 
   it('busca o contexto na rota com hífen (financial-assistant)', () => {

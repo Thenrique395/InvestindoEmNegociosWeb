@@ -4,6 +4,7 @@ import { Observable, catchError, finalize, map, of, shareReplay, throwError } fr
 import { API_BASE_URL } from './api.config';
 import { parseRole, UserRole } from './roles';
 import { FinancialAssistantService } from './financial-assistant.service';
+import { clearEffectiveFeatures, setEffectiveFeatures } from './features';
 
 export interface AuthSessionResponse {
   userId: string;
@@ -144,7 +145,42 @@ export class AuthService {
     if (res.expiresAt) this.setStorageItem('access_expires_at', res.expiresAt);
     if (res.name) this.setStorageItem('user_name', res.name);
     if (res.email) this.setStorageItem('user_email', res.email);
+    // Login e refresh renovam a lista: um override novo do admin passa a valer na próxima
+    // renovação de sessão, como na API (COR-4).
+    this.loadEffectiveFeatures();
     return res;
+  }
+
+  /**
+   * Busca as features efetivas (plano + overrides do admin) e alinha menu e guards com a API.
+   * Falha silenciosa: sem a lista, a interface usa a matriz do plano e a API segue protegendo.
+   */
+  loadEffectiveFeatures(): void {
+    if (!this.isAuthenticated()) return;
+    this.http
+      .get<{ role: string; features: string[] }>(`${API_BASE_URL}/me/features`)
+      .pipe(catchError(() => of(null)))
+      .subscribe((res) => {
+        const role = parseRole(res?.role ?? null);
+        if (!res || !role || role !== this.getRole()) return;
+        setEffectiveFeatures(role, res.features ?? []);
+        this.setStorageItem('user_features', JSON.stringify({ role, features: res.features ?? [] }));
+      });
+  }
+
+  /** Reaplica a última lista conhecida ao abrir o app, antes da resposta da API (evita piscar o menu). */
+  restoreEffectiveFeatures(): void {
+    const raw = this.getStorageItem('user_features');
+    const role = this.getRole();
+    if (!raw || !role) return;
+    try {
+      const saved = JSON.parse(raw) as { role?: string; features?: unknown };
+      if (parseRole(saved.role ?? null) === role && Array.isArray(saved.features)) {
+        setEffectiveFeatures(role, saved.features.filter((f): f is string => typeof f === 'string'));
+      }
+    } catch {
+      this.removeStorageItem('user_features');
+    }
   }
 
   applySession(res: AuthSessionResponse): AuthSessionResponse {
@@ -172,6 +208,8 @@ export class AuthService {
     this.removeStorageItem('user_name');
     this.removeStorageItem('user_email');
     this.removeStorageItem('access_expires_at');
+    this.removeStorageItem('user_features');
+    clearEffectiveFeatures();
     this.http.post<void>(`${this.baseUrl}/logout`, {}).pipe(catchError(() => of(undefined))).subscribe();
   }
 

@@ -29,7 +29,7 @@ class ApiDataServiceMock {
 class LoansServiceMock { list = () => of([]); }
 class GoalsServiceMock { list = () => of([]); }
 class AccountsServiceMock { getDefaultAccountId = () => null; }
-class UiPermissionsServiceMock { canUseAdvancedCalendarViews = () => true; }
+class UiPermissionsServiceMock { canUseAdvancedCalendarViews = () => true; can = () => true; }
 class RouterMock { navigate = jasmine.createSpy('navigate'); }
 
 describe('CalendarioComponent', () => {
@@ -72,6 +72,17 @@ describe('CalendarioComponent', () => {
       { id: 'c1', bandeira: '1', numero: '1111', nome: 'Nubank', banco: 'Nubank', limiteCredito: 1000, diaFechamento: 8, diaVencimento: 15 }
     ]);
   }
+
+  it('com o módulo de empréstimos desligado, nem chama a API de empréstimos (DEC-1)', () => {
+    const permissions = TestBed.inject(UiPermissionsService) as unknown as UiPermissionsServiceMock;
+    permissions.can = () => false;
+    const loans = TestBed.inject(LoansService);
+    const list = spyOn(loans, 'list').and.callThrough();
+
+    fixture.detectChanges();
+
+    expect(list).not.toHaveBeenCalled();
+  });
 
   it('cria o componente e deriva eventos do dia selecionado', () => {
     fixture.detectChanges();

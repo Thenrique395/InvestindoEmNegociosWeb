@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { UserRole } from './roles';
 
 /**
@@ -26,6 +27,10 @@ export const APP_FEATURE_KEYS = {
   budgetAccess: 'feature.budget.access',
   scenariosAccess: 'feature.scenarios.access',
   reportsAccess: 'feature.reports.access',
+  loansAccess: 'feature.loans.access',
+  monthlySnapshotsAccess: 'feature.monthly-snapshots.access',
+  financialAssistantAccess: 'feature.financial-assistant.access',
+  dataPortabilityImport: 'feature.data-portability.import',
 
   adminUsersManage: 'feature.admin.users.manage',
   adminParametersManage: 'feature.admin.parameters.manage',
@@ -73,7 +78,11 @@ const INTERMEDIATE_FEATURES: AppFeatureKey[] = [
   APP_FEATURE_KEYS.invoiceImportAccess,
   APP_FEATURE_KEYS.budgetAccess,
   APP_FEATURE_KEYS.scenariosAccess,
-  APP_FEATURE_KEYS.reportsAccess
+  APP_FEATURE_KEYS.reportsAccess,
+  APP_FEATURE_KEYS.loansAccess,
+  APP_FEATURE_KEYS.monthlySnapshotsAccess,
+  APP_FEATURE_KEYS.financialAssistantAccess,
+  APP_FEATURE_KEYS.dataPortabilityImport
 ];
 
 const ADVANCED_FEATURES: AppFeatureKey[] = [
@@ -88,7 +97,36 @@ const FEATURE_MATRIX: Record<UserRole, ReadonlySet<AppFeatureKey>> = {
   Admin: new Set(Object.values(APP_FEATURE_KEYS))
 };
 
+/**
+ * Features EFETIVAS do usuário logado, vindas de `GET /api/v1/me/features`: matriz do plano +
+ * overrides do admin (liberar/negar por usuário). Sem isto, menu e guards só conheciam a
+ * matriz do plano e divergiam da API para quem tinha override (COR-4).
+ *
+ * É um signal para que menus em `computed()` se atualizem quando a lista chegar. Vale só para
+ * o papel com que foi carregada: se o papel mudar, cai na matriz até a próxima carga.
+ * A API continua sendo a autorização final; isto só alinha o que a interface mostra.
+ */
+const effectiveFeatures = signal<{ role: UserRole; features: ReadonlySet<string> } | null>(null);
+
+const FEATURE_PREFIX = 'feature.';
+
+/** Aceita as chaves da API (`accounts.import`) ou do front (`feature.accounts.import`). */
+export function setEffectiveFeatures(role: UserRole, features: readonly string[]): void {
+  const normalized = new Set(features.map((key) => (key.startsWith(FEATURE_PREFIX) ? key : FEATURE_PREFIX + key)));
+  effectiveFeatures.set({ role, features: normalized });
+}
+
+export function clearEffectiveFeatures(): void {
+  effectiveFeatures.set(null);
+}
+
+export function hasEffectiveFeatures(): boolean {
+  return effectiveFeatures() !== null;
+}
+
 export function hasFeatureForRole(role: UserRole | null | undefined, featureKey: AppFeatureKey): boolean {
   if (!role) return false;
+  const effective = effectiveFeatures();
+  if (effective && effective.role === role) return effective.features.has(featureKey);
   return FEATURE_MATRIX[role]?.has(featureKey) ?? false;
 }

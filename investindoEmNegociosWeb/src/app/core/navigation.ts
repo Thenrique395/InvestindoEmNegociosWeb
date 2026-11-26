@@ -86,7 +86,7 @@ export const NAV_SECTIONS: SidebarSection[] = [
     items: [
       { label: 'Metas', path: '/metas', icon: 'goal', minRole: 'Basic' },
       { label: 'Orçamento', path: '/orcamento', icon: 'budget', feature: APP_FEATURE_KEYS.budgetAccess },
-      { label: 'Empréstimos', path: '/emprestimos', icon: 'loan', minRole: 'Intermediate', tone: 'warning' },
+      { label: 'Empréstimos', path: '/emprestimos', icon: 'loan', feature: APP_FEATURE_KEYS.loansAccess, tone: 'warning' },
       {
         label: 'Investimentos',
         path: '/investimentos',
@@ -101,10 +101,10 @@ export const NAV_SECTIONS: SidebarSection[] = [
     items: [
       { label: 'Relatórios', path: '/relatorios', icon: 'report', feature: APP_FEATURE_KEYS.reportsAccess },
       { label: 'Simulador', path: '/simulador', icon: 'scenario', feature: APP_FEATURE_KEYS.scenariosAccess },
-      { label: 'Assistente', path: '/assistente', icon: 'assistant', minRole: 'Intermediate', tone: 'info' },
+      { label: 'Assistente', path: '/assistente', icon: 'assistant', feature: APP_FEATURE_KEYS.financialAssistantAccess, tone: 'info' },
       // Fora do PERFIS_E_PERMISSOES.md, mas as telas existem e estão no ar:
       // tirá-las do menu deixaria a funcionalidade inacessível. Ver P13.
-      { label: 'Histórico mensal', path: '/snapshots', icon: 'snapshot', minRole: 'Intermediate' },
+      { label: 'Histórico mensal', path: '/snapshots', icon: 'snapshot', feature: APP_FEATURE_KEYS.monthlySnapshotsAccess },
       { label: 'Calculadoras', path: '/calculadora', icon: 'calculator', minRole: 'Basic' },
     ],
   },
