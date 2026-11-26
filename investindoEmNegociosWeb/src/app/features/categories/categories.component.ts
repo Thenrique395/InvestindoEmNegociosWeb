@@ -265,7 +265,8 @@ export class CategoriesComponent implements OnInit {
         this.categoriesStore.refresh();
         this.uiFeedback.success(next ? 'Categoria reativada.' : 'Categoria desativada.');
       },
-      error: (err) => this.uiFeedback.error(err?.error ?? 'Não foi possível atualizar o status.'),
+      // complete não roda depois de erro: sem liberar aqui, os botões ficavam travados (COR-6).
+      error: (err) => { this.uiFeedback.error(err?.error ?? 'Não foi possível atualizar o status.'); this.saving.set(false); this.cdr.markForCheck(); },
       complete: () => { this.saving.set(false); this.cdr.markForCheck(); }
     });
   }

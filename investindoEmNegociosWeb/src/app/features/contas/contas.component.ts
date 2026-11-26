@@ -31,6 +31,7 @@ import { DonutChartComponent } from '../../shared/donut-chart/donut-chart.compon
 import { UiPermissionsService } from '../../core/ui-permissions.service';
 import { ModalComponent } from '../../shared/modal/modal.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   AccountPeriod,
   AccountSort,
@@ -431,12 +432,19 @@ export class ContasComponent implements OnInit {
       this.fecharModal();
     };
 
+    // Falha ao salvar libera o botão e mostra o motivo, em vez de ficar em "Salvando..." (COR-6).
+    const fail = (err: unknown) => {
+      this.saving = false;
+      this.error = extractApiErrorMessage(err as HttpErrorResponse, 'Não foi possível salvar a conta.');
+      this.changeDetector.markForCheck();
+    };
+
     if (this.editingId) {
-      this.accountsStore.update(this.editingId, payload, done);
+      this.accountsStore.update(this.editingId, payload, done, fail);
       return;
     }
 
-    this.accountsStore.create(payload, done);
+    this.accountsStore.create(payload, done, fail);
   }
 
   remove(account: AccountResponse): void {

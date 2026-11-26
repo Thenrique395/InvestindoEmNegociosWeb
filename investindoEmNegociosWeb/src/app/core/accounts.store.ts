@@ -204,25 +204,32 @@ export class AccountsStore {
       });
   }
 
-  create(payload: AccountRequest, onSuccess?: () => void): void {
+  // onError (COR-6): sem ele, quem chamou nunca sabia da falha e ficava preso em "Salvando...".
+  create(payload: AccountRequest, onSuccess?: () => void, onError?: (err: unknown) => void): void {
     this.patchAccounts({ error: null });
     this.accountsService.create(payload).subscribe({
       next: () => {
         this.refresh();
         onSuccess?.();
       },
-      error: () => this.patchAccounts({ error: 'Falha ao salvar conta.' })
+      error: (err) => {
+        this.patchAccounts({ error: 'Falha ao salvar conta.' });
+        onError?.(err);
+      }
     });
   }
 
-  update(id: string, payload: AccountRequest, onSuccess?: () => void): void {
+  update(id: string, payload: AccountRequest, onSuccess?: () => void, onError?: (err: unknown) => void): void {
     this.patchAccounts({ error: null });
     this.accountsService.update(id, payload).subscribe({
       next: () => {
         this.refresh();
         onSuccess?.();
       },
-      error: () => this.patchAccounts({ error: 'Falha ao salvar conta.' })
+      error: (err) => {
+        this.patchAccounts({ error: 'Falha ao salvar conta.' });
+        onError?.(err);
+      }
     });
   }
 

@@ -103,6 +103,19 @@ describe('ContasComponent smoke', () => {
     expect(categoriesService.list).toHaveBeenCalled();
   });
 
+  it('falha ao salvar conta libera o botão e mostra o erro (COR-6)', () => {
+    store.create.and.callFake((_payload: unknown, _done?: () => void, fail?: (err: unknown) => void) =>
+      fail?.({ status: 500, error: { detail: 'Banco indisponível.' } }));
+    component.startCreate();
+    component.form = { ...component.form, name: 'Conta nova', initialBalance: 100 };
+
+    component.save();
+
+    expect(store.create).toHaveBeenCalled();
+    expect(component.saving).toBeFalse();
+    expect(component.error).toBeTruthy();
+  });
+
   it('deve bloquear transferência inválida entre a mesma conta', () => {
     store.accountsState.set([
       createAccount('a1', 'Conta A'),
