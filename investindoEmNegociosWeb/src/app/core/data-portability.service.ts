@@ -8,7 +8,7 @@ export interface ImportUserDataResult {
 
 @Injectable({ providedIn: 'root' })
 export class DataPortabilityService {
-  private readonly baseUrl = `${API_BASE_URL}/dataportability`;
+  private readonly baseUrl = `${API_BASE_URL}/data-portability`;
 
   constructor(private http: HttpClient) {}
 
