@@ -44,7 +44,7 @@
 
   <div class="grid">
     <app-section-card title="Exportar dados" [hasHeaderActions]="false">
-      <p class="muted">Baixa um arquivo JSON com seu perfil, cartões, metas, planos, parcelas e investimentos.</p>
+      <p class="muted">Baixa um arquivo JSON com seu perfil, contas e movimentações, cartões, metas, planos, parcelas e investimentos.</p>
       <button type="button" class="btn btn--primary btn--inline" [disabled]="exporting" (click)="exportData()">
         {{ exporting ? 'Exportando...' : 'Exportar dados' }}
       </button>
